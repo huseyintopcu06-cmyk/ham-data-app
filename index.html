@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="161">
+<meta name="surum" content="162">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -279,7 +279,7 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v161</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:flex-end;margin-top:6px"><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v162</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:flex-end;margin-top:6px"><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -1655,12 +1655,13 @@ function sunumVeri(rg){
     if(H&&H.m)HR=HTUR.map(([k,lab])=>{const L=V.L.filter(r=>r.x.k===k); if(!L.length)return null;
       return {lab,h:L.reduce((a,r)=>a+N(r.x.h),0),g:L.reduce((a,r)=>a+r.c.g,0),fc:L.reduce((a,r)=>a+r.c.fc,0),yol:L.filter(r=>r.c.d==='tuttu'||r.c.d==='tutar').length,n:L.length}}).filter(x=>x&&x.h>0)}catch(e){}
   // İHS (BRAND): son 6 ay, bölge ve TR
-  const IH=((BR&&BR.ihs)||[]).slice(-6).map(e=>{const o={et:AYAD[e.ay-1].slice(0,3)+(e.gun?' 1-'+e.gun:''),yil:e.yil,ay:e.ay};
+  const AA=D.ay_arsiv_ay, AY_=AA?+AA.slice(0,4)*12+ +AA.slice(5):0;
+  const IH=((BR&&BR.ihs)||[]).filter(e=>!AY_||e.yil*12+e.ay<=AY_).slice(-6).map(e=>{const o={et:AYAD[e.ay-1].slice(0,3)+(e.gun?' 1-'+e.gun:''),yil:e.yil,ay:e.ay};
     ['MDA','VC'].forEach(t=>{const X=e[t]; if(!X)return; const r=X[rg]||[0,0], T=Object.values(X).reduce((a,v)=>[a[0]+v[0],a[1]+v[1]],[0,0]);
       o[t]={r:r[1]?r[0]/r[1]:null,tr:T[1]?T[0]/T[1]:null,bl:ORD.map(b=>({b,v:X[b]&&X[b][1]?X[b][0]/X[b][1]:null}))}}); return o});
   // geçen yılla kıyas (BSH Geçmiş): tamamlanan aylar
   let GY=null; const GG=(BR&&BR.gecmis)||[], g26=GG.find(x=>x.yil===2026)||GG[0], g25=GG.find(x=>x.yil===(g26?g26.yil-1:0));
-  if(g26&&g25){const AG=g26.agirlik||g26.aylar.map(()=>1), tam=AG.map((w,i)=>w>=1?i:-1).filter(i=>i>=0), ay26=tam.reduce((a,i)=>a+AG[i],0);
+  if(g26&&g25){const AG=(g26.agirlik||g26.aylar.map(()=>1)).slice(0,AA&&g26.yil===+AA.slice(0,4)?+AA.slice(5):undefined), tam=AG.map((w,i)=>w>=1?i:-1).filter(i=>i>=0), ay26=tam.reduce((a,i)=>a+AG[i],0);
     const son=AG.length-1, kismi=AG[son]<1?son:-1;
     GY={ay:ay26,et:`Ocak–${AYAD[Math.round(ay26)-1]||''}`,kis:kismi>=0?g26.aylar[kismi]:'',dep:['MDA','VC','FAEM'].map(dk=>{
       const d6=g26.dep.find(d=>d.ad.split(' ')[0]===dk), d5=g25.dep.find(d=>d.ad.split(' ')[0]===dk); if(!d6||!d5)return null;
@@ -1673,7 +1674,7 @@ function sunumVeri(rg){
   const SK=[]; try{const ux=urunIdx(), U=D.urunler, ag=new Map();
     R.forEach(m=>(ux&&ux.byKod.get(m.kod)||[]).forEach(r=>{if(r[7]>=2&&r[5]+r[6]<=0){const o=ag.get(r[0])||{u:r[0],k:r[2],n:0,s:0}; o.n++; o.s+=r[7]; ag.set(r[0],o)}}));
     [...ag.values()].sort((a,b)=>b.s-a.s||b.n-a.n).forEach(o=>SK.push({ad:U.u[o.u],kat:U.k[o.k],n:o.n,s:o.s}))}catch(e){}
-  return {rg,R,ms,dep,PK,V,HR,IH,GY,SK,spv:(R.find(m=>m.spv)||{}).spv||'',vt:veriTarihi(D.donem)||'',donem:D.donem||''};
+  return {rg,R,ms,dep,PK,V,HR,IH,GY,SK,spv:(R.find(m=>m.spv)||{}).spv||'',vt:veriTarihi(D.donem)||'',donem:(D.donem||'')+(AA?' · KAPANIŞ':''),kap:AA?AYAD[+AA.slice(5)-1]:''};
 }
 function sunumMaddeler(S){
   const G=[], Z=[], pc=v=>'%'+(v*100).toFixed(1).replace('.',','), mp=S.R.length/Math.max(1,S.ms.length);
@@ -1701,7 +1702,8 @@ function sunumCiz(rg){
   const tw=(t,pt,w)=>{font(pt,w);return g.measureText(String(t)).width/U};
   const cut=(t,pt,w,max)=>{t=String(t);if(tw(t,pt,w)<=max)return t;while(t.length>1&&tw(t+'…',pt,w)>max)t=t.slice(0,-1);return t+'…'};
   const wrap=(t,pt,w,max,ml)=>{const o=[];let l='';String(t).split(/\s+/).forEach(k=>{const n=l?l+' '+k:k;if(tw(n,pt,w)<=max||!l)l=n;else{o.push(l);l=k}});if(l)o.push(l);if(o.length>ml){o.length=ml;o[ml-1]=cut(o[ml-1]+' …',pt,w,max)}return o};
-  const T=(x,y,t,pt,col,ha,w,max)=>{t=String(t);if(max)t=cut(t,pt,w,max);font(pt,w);g.fillStyle=col||INK;g.textAlign=ha||'left';g.textBaseline='middle';g.fillText(t,x*U,y*U)};
+  const KAP=S.kap, KD=KAP?[['Ay sonu tahmini','Kapanış'],['ay sonu tahmini','kapanış'],['Tahmin %','Kapanış %'],['tahmin ','kapanış '],['Bu ay satış',KAP+' satış'],['bu ay satış',KAP.toLocaleLowerCase('tr')+' satış'],['(ham data ile anlık)','(ayın son Hedef Kontrol dosyası)'],['ham data ile anlık, ',''],['Bu ay ',KAP+' '],['bu ay ',KAP.toLocaleLowerCase('tr')+' '],['Bu ay',KAP]]:[];
+  const T=(x,y,t,pt,col,ha,w,max)=>{t=String(t);KD.forEach(([q,r])=>{t=t.split(q).join(r)});if(max)t=cut(t,pt,w,max);font(pt,w);g.fillStyle=col||INK;g.textAlign=ha||'left';g.textBaseline='middle';g.fillText(t,x*U,y*U)};
   const rb=(x,y,w,h,fc,ec,r)=>{if(w<=0||h<=0)return;r=Math.min(r==null?.14:r,w/2,h/2);g.beginPath();const X=x*U,Y=y*U,Wd=w*U,Hh=h*U,R=r*U;g.moveTo(X+R,Y);g.arcTo(X+Wd,Y,X+Wd,Y+Hh,R);g.arcTo(X+Wd,Y+Hh,X,Y+Hh,R);g.arcTo(X,Y+Hh,X,Y,R);g.arcTo(X,Y,X+Wd,Y,R);g.closePath();if(fc){g.fillStyle=fc;g.fill()}if(ec){g.strokeStyle=ec;g.lineWidth=1.5;g.stroke()}};
   const pc=(v,d)=>v==null?'–':'%'+(v*100).toFixed(d==null?1:d).replace('.',',');
   const sg=v=>v==null?'–':(v>=0?'+':'')+Math.round(v*100)+'%';
@@ -1853,16 +1855,33 @@ function sunumCiz(rg){
     T(.5,8.75,'Kaynak: MediaMarkt ham data · BRAND · BSH Geçmiş · personel listesi · hedef (ham data ile anlık, nihai sonuç ajans dosyası)',9,MUT,'left',600,12);T(W-.5,8.75,`${i+1} / ${out.length}`,11,NAVY,'right',800)});
   return out;
 }
+/* v162: Bölge Sunum ay seçimi — kapanmış ayın son raporu (ay_<YYYY-MM>.enc) ile aynı sunum. Hesap süresince D bu aya çevrilir. */
+const AYR={};
+async function ayArsivYukle(ay){
+  if(ay in AYR)return; AYR[ay]=null;
+  try{const r=await fetch('ay_'+ay+'.enc?'+Date.now(),{cache:'no-store'}); if(!r.ok)throw new Error(r.status); AYR[ay]=await openPack(await r.text(),LS.get('pw'),true)}
+  catch(e){AYR[ay]=false}
+  if(tab==='daha'&&sel.dh==='sunum')render();
+}
+function sunumAyla(fn){
+  const ay=sel.sunay, A=ay&&AYR[ay]; if(!A)return fn();
+  const D0=D, P0=P, h0=sel.hay; D=A; P=null; sel.hay='';
+  try{return fn()}finally{D=D0; P=P0; sel.hay=h0}
+}
 function sunumHazir(rg){
-  const k=[rg,D.donem,lstAd(),!!BR,sunAks(rg),(BR&&BR.olusturma)||''].join('|');
+  const k=[rg,sel.sunay||'',D.donem,lstAd(),!!BR,sunAks(rg),(BR&&BR.olusturma)||''].join('|');
   if(SNC&&SNC.k===k)return SNC;
-  const cs=sunumCiz(rg); SNC={k,rg,cs,urls:cs.map(c=>c.toDataURL('image/jpeg',.88))}; return SNC;
+  const cs=sunumAyla(()=>sunumCiz(rg)); SNC={k,rg,cs,urls:cs.map(c=>c.toDataURL('image/jpeg',.88))}; return SNC;
 }
 function vSunum(){
   if(!BR&&BRHATA!=='BRAND verisi alınamadı.')brandYukle();
   const rg=sel.srg||BLG||GAB;
   let s=`<div class="card dep" style="padding:10px 12px"><b style="font-size:16px">BÖLGE SUNUM</b><div class="note" style="margin:2px 0 0">Üst yönetim için ~15 dk · 13 slayt · rakamlar güncel veriden kendiliğinden gelir. Bölgeni seç, Aksiyon planını yaz, sunumu başlat.</div></div>`;
   if(!BLG)s+=chips(ORD.map(b=>[b,tc(b)]),rg,'srg');
+  const SA=(D.ay_arsiv||[]).filter(a=>a<raporAyi()).slice().reverse(); if(sel.sunay&&!SA.includes(sel.sunay))sel.sunay='';
+  if(SA.length){s+=chips([['','Güncel · '+(D.donem||'')]].concat(SA.map(a=>[a,AYAD[+a.slice(5)-1]+' '+a.slice(0,4)+' kapanış'])),sel.sunay||'','sunay',true);
+    if(sel.sunay&&!AYR[sel.sunay]){if(!(sel.sunay in AYR))ayArsivYukle(sel.sunay); return s+(AYR[sel.sunay]===false?'<div class="msg">Bu ayın verisi alınamadı. İnterneti kontrol edip tekrar dene.</div>':'<div class="msg">'+AYAD[+sel.sunay.slice(5)-1]+' kapanış verisi yükleniyor…</div>')}
+    if(sel.sunay)s+=`<div class="note" style="margin:0 0 8px">${AYAD[+sel.sunay.slice(5)-1]} kapanışı: ayın son ham data raporu (${esc(AYR[sel.sunay].donem||'')}) ve ayın son Hedef Kontrol dosyası. İHS ve geçen yıl slaytları ${AYAD[+sel.sunay.slice(5)-1]} dahil aylarla.</div>`}
   if(!BR)s+=`<div class="note">${BRHATA&&BRHATA!=='yukleniyor'?esc(BRHATA)+' İHS ve geçen yıl slaytları boş kalır.':'BRAND verisi yükleniyor… (İHS ve geçen yıl slaytları için)'}</div>`;
   let H; try{H=sunumHazir(rg)}catch(e){return s+`<div class="msg">Sunum hazırlanamadı: ${esc(e.message)}</div>`}
   s+=`<div class="row" style="gap:8px;margin:0 0 10px;flex-wrap:wrap"><button class="chip rs" id="snBas" style="font-size:15px;padding:10px 16px">▶ Sunumu başlat</button><button class="chip" id="snPdf" style="font-size:15px;padding:10px 16px">⇪ PDF paylaş</button></div>`;
@@ -1900,7 +1919,7 @@ async function sunumPdf(){
   const H=SNC; if(!H){toast('Sunum hazır değil');return}
   toast('PDF hazırlanıyor…');
   const list=await Promise.all(H.cs.map(c=>new Promise(res=>c.toBlob(b=>res({b,w:c.width,h:c.height}),'image/jpeg',.9))));
-  const blob=await pdfYap(list), ad=('Bolge_Sunum_'+tc(H.rg)+'_'+(veriTarihi(D.donem)||'')).replace(/[^\wÇĞİÖŞÜçğıöşü\-.]+/g,'_')+'.pdf';
+  const blob=await pdfYap(list), ad=('Bolge_Sunum_'+tc(H.rg)+'_'+(sel.sunay?AYAD[+sel.sunay.slice(5)-1]+'_'+sel.sunay.slice(0,4)+'_Kapanis':(veriTarihi(D.donem)||''))).replace(/[^\wÇĞİÖŞÜçğıöşü\-.]+/g,'_')+'.pdf';
   const f=new File([blob],ad,{type:'application/pdf'});
   try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bölge Sunum · '+tc(H.rg)});return} }catch(e){if(e&&e.name==='AbortError')return}
   excelIndir(f); toast('PDF kaydedildi (İndirilenler)');
