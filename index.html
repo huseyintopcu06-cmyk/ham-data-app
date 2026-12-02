@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="160">
+<meta name="surum" content="161">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -279,7 +279,7 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v160</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:flex-end;margin-top:6px"><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v161</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:flex-end;margin-top:6px"><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -306,7 +306,7 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 </nav>
 <div id="tp"><div class="sheet"><h3>Mod</h3><div class="modes" id="tpm"></div><h3>Renk</h3><div class="sws" id="tps"></div></div></div>
 <div id="toast"></div>
-<div id="hz"><div class="hzb"><button id="hzs">⇪ Paylaş</button><button id="hzm">Mağaza ›</button><button id="hzk">Kapat ✕</button></div><img alt=""></div>
+<div id="hz"><div class="hzb"><button id="hzs">⇪ Paylaş</button><button id="hzp" style="display:none">⇪ PDF</button><button id="hzm">Mağaza ›</button><button id="hzk">Kapat ✕</button></div><img alt=""></div>
 <div id="zoom"><button>Kapat ✕</button><img alt=""></div>
 <script>
 'use strict';
@@ -1476,6 +1476,7 @@ function vHArs(){
   let s=Y.html+chips(Y.ay.slice().reverse().map(a=>[a,AYAD[+a.slice(5)-1]]),ay,'hay_a',true);
   if(!(ay in HARS)){hedefAyYukle(ay);return s+'<div class="msg">Arşiv yükleniyor…</div>'}
   const H=HARS[ay]; if(!H||!H.m)return s+'<div class="msg">Bu ayın hedef verisi alınamadı.</div>';
+  sel.hay_ac=ay;
   const ML=magList().map, UM=(D.urunler&&D.urunler.m)||{}, all=[];
   const rg=BLG||(ORD.includes(sel.harg)?sel.harg:''), sr=sel.hars==='geri'?'geri':'iyi';
   Object.keys(H.m).forEach(kod=>{const m=ML.get(kod), um=UM[kod], ad=m?m.ad:um?um[0]:kod, bolge=m?m.bolge:um?um[1]:'', spv=m?m.spv:um?um[2]:'';
@@ -1503,13 +1504,80 @@ function vHArs(){
   const w=v=>Math.max(0,Math.min(v,1.25))/1.25*100;
   s+=rows.map(r=>{const x=r.x;
     const tag=r.h?(r.ok?'<span class="tag t-grn" style="margin:0;flex:none">Tuttu ✓</span>':`<span class="tag t-red" style="margin:0;flex:none">Tutmadı · −${hdeg(r.h-r.g,x.b)}</span>`):'<span class="tag t-yel" style="margin:0;flex:none">Hedefsiz</span>';
-    return `<div class="card ${r.bolge===GAB?'ga':''}" style="padding:8px 12px"><div class="row"><span style="min-width:0"><b>${esc(r.ad)}</b> <span class="note" style="margin:0">${esc(tumu?r.S+' · '+x.ad:r.S)}</span></span>${tag}</div>
+    return `<div class="card ${r.bolge===GAB?'ga':''}" data-har="${r.kod}" data-has="${esc(r.S)}" style="padding:8px 12px;cursor:pointer"><div class="row"><span style="min-width:0"><b>${esc(r.ad)}</b> <span class="note" style="margin:0">${esc(tumu?r.S+' · '+x.ad:r.S)}</span></span>${tag}</div>
       <div class="row" style="font-size:13px;margin-top:3px;flex-wrap:wrap;gap:0 8px"><span>${r.h?`<b style="font-size:15px">${hdeg(r.g,x.b)}</b> / ${hdeg(r.h,x.b)} ${x.b==='TL'?'TL':esc(x.b)} · <b>${yz(r.o)}</b>`:`<b style="font-size:15px">${hdeg(r.g,x.b)}</b> ${x.b==='TL'?'TL':esc(x.b)}`}</span>${x.bn!=null?`<span>kazanç <b class="${r.kz>0?'pos':''}">${nf(r.kz)} TL</b></span>`:''}</div>
       ${r.h?`<div class="hb"><i class="${r.ok?'':r.o>=.85?'sinir':'geride'}" style="width:${w(r.o)}%"></i><u style="left:${w(1)}%"></u></div>`:''}${x.p?`<div class="note" style="margin:0">Dav ${nf(x.p[0])} · Fırın ${nf(x.p[1])} · Ocak ${nf(x.p[2])}</div>`:''}</div>`}).join('');
-  s+=`<div class="note">Ayın son Hedef Kontrol dosyasındaki resmi sonuç (nihai sonuç ajans dosyasıdır). Kapanış dosyası sonradan gelirse bu ay kendiliğinden güncellenir. Kazanç = dosyadaki kurallarla brüt bonus (dosyanın son gününe göre hak edilen). KEA'da hedef ilk baremdir. Kaynak: ${esc(H.kaynak)}</div>`;
+  s+=`<div class="note">Mağazaya dokun: o hedef sayfasının (departman) kapanış kartı açılır; PNG ya da PDF olarak paylaşılır. Ayın son Hedef Kontrol dosyasındaki resmi sonuç (nihai sonuç ajans dosyasıdır). Kapanış dosyası sonradan gelirse bu ay kendiliğinden güncellenir. Kazanç = dosyadaki kurallarla brüt bonus (dosyanın son gününe göre hak edilen). KEA'da hedef ilk baremdir. Kaynak: ${esc(H.kaynak)}</div>`;
   XL=()=>({ad:'Hedef Arsiv '+ayEt(ay)+(rg?' '+tc(rg):'')+' '+(tumu?'Tumu':HTUR.find(x=>x[0]===tur)[1]),h:['Kod','Mağaza','SPV','Bölge','Hedef sayfası','Kalem','Hedef','Gerçekleşen','Gerçekleşme %','Durum','Eksik','Kazanç (TL)'],
     rows:rows.map(r=>[r.kod,r.ad,r.spv,r.bolge,r.S,r.x.ad,r.h||'',r.g,r.h?Math.round(r.o*100):'',r.h?(r.ok?'Tuttu':'Tutmadı'):'Hedefsiz',r.h&&!r.ok?r.h-r.g:'',r.x.bn!=null?r.kz:''])});
   return s;
+}
+/* Hedef Arşiv kartı (v161): kapanmış ayın mağaza × hedef sayfası sonucu tek resim (Hedef Gerçekleştirme Kartı görsel dili);
+   PNG ya da PDF olarak paylaşılır (bölge yöneticileri personeline gönderir). Promotör adı yok. */
+function arsivResim(kod,sad,ay){
+  const H=HARS[ay], L=H&&H.m&&H.m[kod], S=L&&L.find(s=>s.s===sad); if(!S){toast('Veri yok');return null}
+  const m=magList().map.get(kod), um=((D.urunler&&D.urunler.m)||{})[kod], ad=m?m.ad:um?um[0]:kod, bolge=m?m.bolge:um?um[1]:'', spv=m?m.spv:um?um[2]:'';
+  const hv=sad==='Hava Temizleme'?null:L.find(s=>s.s==='Hava Temizleme'), items=S.i.concat(hv?hv.i:[]).filter(hgor);
+  const U=120,W=11,Mg=.35,IW=W-2*Mg, AYA=AYAD[H.ay-1];
+  const NAVY='#16294D',NAVY2='#24407A',YEL='#FFD60A',ORG='#E8590C',GRN='#2B8A3E',GRNL='#D3F9D8',RED='#E03131',REDL='#FFE3E3',AMB='#F59F00',BG='#EEF2F7',INK='#111827',MUT='#4B5563',LINE='#D0D7E2',TRK='#E3E8EF';
+  const up=t=>String(t).toLocaleUpperCase('tr'), pc=v=>'%'+Math.round(v*100), br=b=>b==='TL'?'TL':b, dv=(v,b)=>b==='TL'?para(v):hdeg(v,b);
+  const R=items.map(x=>{const h=N(x.h), g=Math.max(N(x.g),0);return {x,h,g,o:h?g/h:null,ok:h?g>=h:null}});
+  const hs=R.filter(r=>r.h), tut=hs.filter(r=>r.ok).length, KV=S.bn!=null, kz=KV?N(S.bn)+(hv?N(hv.bn):0):null;
+  const ch=r=>r.x.p?1.95:1.6, HT=.35+1.95+1.75+R.reduce((a,r)=>a+ch(r)+.22,0)+(KV?1.2:0)+.75;
+  const c=document.createElement('canvas'), g=c.getContext('2d'); c.width=W*U; c.height=Math.round(HT*U);
+  const font=(pt,w)=>{g.font=`${w||800} ${pt/72*U}px Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`};
+  const rb=(x,y,w,h,fc,ec,r)=>{r=Math.min(r==null?.18:r,w/2,h/2);g.beginPath();const X=x*U,Y=y*U,Wd=w*U,Hh=h*U,Rr=r*U;g.moveTo(X+Rr,Y);g.arcTo(X+Wd,Y,X+Wd,Y+Hh,Rr);g.arcTo(X+Wd,Y+Hh,X,Y+Hh,Rr);g.arcTo(X,Y+Hh,X,Y,Rr);g.arcTo(X,Y,X+Wd,Y,Rr);g.closePath();if(fc){g.fillStyle=fc;g.fill()}if(ec){g.strokeStyle=ec;g.lineWidth=1.5;g.stroke()}};
+  const T=(x,y,s,pt,col,ha,w)=>{font(pt,w);g.fillStyle=col||INK;g.textAlign=ha||'left';g.textBaseline='middle';g.fillText(String(s),x*U,y*U)};
+  const tw=(s,pt,w)=>{font(pt,w);return g.measureText(String(s)).width/U};
+  g.fillStyle=BG; g.fillRect(0,0,c.width,c.height);
+  let y=.35;
+  rb(Mg,y,IW,1.65,NAVY,null,.28);
+  rb(Mg+.3,y+.3,.95,.5,YEL,null,.12); T(Mg+.775,y+.55,kod,15,NAVY,'center',900);
+  const dl=up(sad), bw=.32+tw(dl,14,900)+.1; rb(W-Mg-.3-bw,y+.3,bw,.5,YEL,null,.25); T(W-Mg-.3-bw/2,y+.55,dl,14,NAVY,'center',900);
+  let np=21; const nmax=W-Mg-.3-bw-.2-(Mg+1.45); while(np>11&&tw(up(ad),np,900)>nmax)np--; T(Mg+1.45,y+.55,up(ad),np,'#fff','left',900);
+  T(Mg+.32,y+1.15,[spv?'SPV: '+tc(spv):'',tc(bolge)].filter(Boolean).join('   ·   '),12,'#C9D6EE','left',700);
+  T(W-Mg-.32,y+1.15,`${up(AYA)} ${H.yil} · KAPANIŞ${H.gun<H.aygun?` (1–${H.gun} ${AYA})`:''}`,12.5,YEL,'right',900);
+  y+=1.95;
+  const KP=[['HEDEF KALEMİ',String(hs.length),'hedefli kalem',NAVY2],['TUTAN',hs.length?`${tut} / ${hs.length}`:'–',hs.length?'tutma oranı '+pc(tut/hs.length):'',tut===hs.length&&hs.length?GRN:tut?AMB:RED],['KAZANÇ (BRÜT)',KV?nf(kz)+' TL':'–','dosyadaki kurallarla',GRN]];
+  const kw=(IW-.4)/3;
+  KP.forEach(([a,b,s3,col],i)=>{const x=Mg+i*(kw+.2); rb(x,y,kw,1.45,'#fff',LINE,.2); rb(x+.25,y+.1,kw-.5,.09,col,null,.045);
+    T(x+kw/2,y+.42,a,11.5,MUT,'center'); T(x+kw/2,y+.85,b,b.length<14?22:18,col,'center',900); T(x+kw/2,y+1.2,s3,11,MUT,'center',700)});
+  y+=1.75;
+  R.forEach(r=>{const x=r.x, h=ch(r), b=x.b;
+    rb(Mg,y,IW,h,'#fff',LINE,.2);
+    T(Mg+.3,y+.38,up(x.ad),14,NAVY,'left',900);
+    const st=r.h?(r.ok?'TUTTU ✓':'TUTMADI'):'HEDEFSİZ', sc=r.h?(r.ok?GRN:RED):MUT, sl=r.h?(r.ok?GRNL:REDL):TRK, sw=tw(st,12,900)+.4;
+    rb(W-Mg-.3-sw,y+.2,sw,.38,sl,null,.19); T(W-Mg-.3-sw/2,y+.39,st,12,sc,'center',900);
+    if(r.h){
+      const sk=Math.max(r.h*1.25,r.g)*1.04, bx=Mg+.3, bwd=IW-.6, fr=v=>Math.min(v/sk,1);
+      rb(bx,y+.72,bwd,.22,TRK,null,.11); rb(bx,y+.72,Math.max(bwd*fr(r.g),.22),.22,r.ok?GRN:r.o>=.85?AMB:RED,null,.11);
+      g.fillStyle=INK; g.fillRect((bx+bwd*fr(r.h))*U-1.5,(y+.64)*U,3,.38*U); T(bx+bwd*fr(r.h),y+.55,'HEDEF',8.5,MUT,'center',800);
+      T(Mg+.3,y+1.25,`${dv(r.g,b)} / ${dv(r.h,b)} ${br(b)}  ·  ${pc(r.o)}`,15,INK,'left',900);
+      T(Mg+.3+tw(`${dv(r.g,b)} / ${dv(r.h,b)} ${br(b)}  ·  ${pc(r.o)}`,15,900)+.3,y+1.25,r.ok?(r.g>r.h?`hedef +${dv(r.g-r.h,b)} ${br(b)} aşıldı`:'hedef tam'):`${dv(r.h-r.g,b)} ${br(b)} eksik kaldı`,12,r.ok?GRN:RED,'left',800);
+    }else T(Mg+.3,y+1.0,`Gerçekleşen ${dv(r.g,b)} ${br(b)} · bu kalemin hedefi yok, adet başı kazanç`,13,INK,'left',800);
+    if(x.bn!=null)T(W-Mg-.3,y+1.25,`kazanç ${nf(x.bn)} TL`,14,x.bn>0?GRN:MUT,'right',900);
+    if(x.p)T(Mg+.3,y+1.65,`Davlumbaz ${nf(x.p[0])} · Fırın ${nf(x.p[1])} · Ocak ${nf(x.p[2])}`,12,MUT,'left',700);
+    y+=h+.22});
+  if(KV){rb(Mg,y,IW,.95,GRN,null,.22); T(Mg+.35,y+.48,'TOPLAM KAZANÇ (BRÜT)',15,'#fff','left',900); T(W-Mg-.35,y+.48,nf(kz)+' TL',22,'#fff','right',900); y+=1.2}
+  T(Mg,y+.2,`Kaynak: ${H.kaynak} · ayın son Hedef Kontrol dosyası (nihai sonuç ajans dosyasıdır) · KEA'da hedef ilk baremdir`,9,MUT,'left',600);
+  const dosya=`${kod}_${sad}_${AYA}_${H.yil}`.replace(/[^\wÇĞİÖŞÜçğıöşü\-]+/g,'_');
+  return {c,ad:dosya+'.png',pdf:dosya+'.pdf',t:`${ad} · ${sad} · ${AYA} ${H.yil}`};
+}
+function arsivAc(kod,sad,ay){
+  const r=arsivResim(kod,sad,ay); if(!r)return;
+  r.c.toBlob(b=>{
+    const im=$('#hz img'); if(HZ&&HZ.u)URL.revokeObjectURL(HZ.u);
+    HZ={b,ad:r.ad,t:r.t,kod,u:URL.createObjectURL(b),c:r.c,pdf:r.pdf}; im.src=HZ.u;
+    $('#hzm').style.display='none'; $('#hzp').style.display=''; $('#hzs').textContent='⇪ PNG';
+    $('#hz').style.display='block'; $('#hz').scrollTop=0;
+  },'image/png');
+}
+async function arsivPdf(){
+  if(!HZ||!HZ.c)return;
+  const c=HZ.c, b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)), blob=await pdfYap([{b,w:c.width,h:c.height}]);
+  const f=new File([blob],HZ.pdf,{type:'application/pdf'});
+  try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:HZ.t});return} }catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(blob), a=document.createElement('a'); a.href=u; a.download=HZ.pdf; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('PDF indirildi');
 }
 /* ---- SIRALAMA ARŞİV (v160): kapanmış her ayın mağaza sıralaması (Türkiye, fiziksel mağazalar; online/depo hariç), Sıralama Görsel'deki ölçütle:
    MDA toplam · Ankastre toplam · VC toplam (B+U+robot) · FOOD = MUM · FAEM = tam otomatik · Hava. Veri: sira.enc (en son gelen data; scripts/uygulama_siralama_arsiv.py) ---- */
@@ -3181,6 +3249,7 @@ function render(keep){
   if($('#hspv'))$('#hspv').onclick=()=>{sel.hspv=!sel.hspv;render()};
   M.querySelectorAll('[data-hb]').forEach(el=>el.onclick=()=>{sel.hrg=el.dataset.hb;render();window.scrollTo(0,0)});
   M.querySelectorAll('[data-hab]').forEach(el=>el.onclick=()=>{sel.harg=el.dataset.hab;render();window.scrollTo(0,0)});
+  M.querySelectorAll('[data-har]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();arsivAc(el.dataset.har,el.dataset.has,sel.hay_ac)});
   M.querySelectorAll('[data-dh]').forEach(el=>el.onclick=()=>{sel.dhnav=false;sel.dh=el.dataset.dh;render();window.scrollTo(0,0)});
   M.querySelectorAll('[data-ara]').forEach(el=>el.onclick=()=>go('urun',()=>{sel.q=D.urunler.u[+el.dataset.ara];sel.urg=BLG||'';sel.ustk=''})   /* v145: eskiden Güney'e kilitliyordu, kart 17 mağaza gösteriyordu */);
   M.querySelectorAll('[data-tf]').forEach(el=>el.onclick=()=>{sel.tr='1';sel.ts=el.dataset.tf;sel.to='';sel.tk='';render();window.scrollTo(0,0)});
@@ -3205,7 +3274,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   if(p){const d=[...M.querySelectorAll('details')]; if(d.length===p.det.length)d.forEach((x,i)=>{if(x.open!==p.det[i])x.open=p.det[i]}); window.scrollTo(0,p.y); requestAnimationFrame(()=>window.scrollTo(0,p.y))}
 });
 $('#zoom button').onclick=()=>{$('#zoom').style.display='none'};
-$('#hzk').onclick=()=>{$('#hz').style.display='none'};
+$('#hzk').onclick=()=>{$('#hz').style.display='none';$('#hzp').style.display='none';$('#hzs').textContent='⇪ Paylaş'};
+$('#hzp').onclick=arsivPdf;
 $('#hzs').onclick=hedefPaylas;
 $('#hzm').onclick=()=>{$('#hz').style.display='none';if(HZ){tab='mag';LS.set('tab','mag');sel.mk=HZ.kod;render();window.scrollTo(0,0)}};
 $('#rf').onclick=()=>load(true);
