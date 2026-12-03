@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="162">
+<meta name="surum" content="163">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -279,7 +279,7 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v162</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:flex-end;margin-top:6px"><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v163</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:flex-end;margin-top:6px"><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -1480,11 +1480,11 @@ function vHArs(){
   const ML=magList().map, UM=(D.urunler&&D.urunler.m)||{}, all=[];
   const rg=BLG||(ORD.includes(sel.harg)?sel.harg:''), sr=sel.hars==='geri'?'geri':'iyi';
   Object.keys(H.m).forEach(kod=>{const m=ML.get(kod), um=UM[kod], ad=m?m.ad:um?um[0]:kod, bolge=m?m.bolge:um?um[1]:'', spv=m?m.spv:um?um[2]:'';
-    H.m[kod].forEach(S=>S.i.forEach(x=>{if(hgor(x)){const h=N(x.h), g=Math.max(N(x.g),0);all.push({kod,ad,bolge,spv,S:S.s,x,h,g,o:h?g/h:null,ok:h?g>=h:null,kz:N(x.bn)})}}))});
+    H.m[kod].forEach(S=>S.i.forEach(x=>{if(hgor(x)){const h=N(x.h), g=Math.max(N(x.g),0);all.push({kod,ad,bolge,spv,S:S.s,x,h,g,o:h?g/h:null,ok:h?g>=h:null,kz:N(x.bn),ip:S.iptal,bnd:S.bnd&&S.bn!=null?N(S.bn):null,key:kod+'|'+S.s})}}))});
   const turler=HTUR.filter(t=>all.some(r=>r.x.k===t[0])), tur=(sel.hat==='tumu'||turler.some(t=>t[0]===sel.hat))?sel.hat:(turler[0]?turler[0][0]:'tumu'), tumu=tur==='tumu';
   const L0=all.filter(r=>tumu||r.x.k===tur), L=L0.filter(r=>!rg||r.bolge===rg);
   const b=tumu?'':(L[0]?L[0].x.b:'adet'), br=b==='TL'?'TL':b;
-  const T=X=>{const Hh=X.filter(r=>r.h);return {n:Hh.length,tut:Hh.filter(r=>r.ok).length,h:Hh.reduce((a,r)=>a+r.h,0),g:Hh.reduce((a,r)=>a+r.g,0),kz:X.reduce((a,r)=>a+r.kz,0)}};
+  const T=X=>{const Hh=X.filter(r=>r.h);return {n:Hh.length,tut:Hh.filter(r=>r.ok).length,h:Hh.reduce((a,r)=>a+r.h,0),g:Hh.reduce((a,r)=>a+r.g,0),kz:X.reduce((a,r)=>a+r.kz,0)+[...new Map(X.filter(r=>r.bnd!=null).map(r=>[r.key,r.bnd])).values()].reduce((a,v)=>a+v,0)}};
   const t=T(L), gunN=H.gun>=H.aygun?`1–${H.aygun} ${AYAD[H.ay-1]} (tam ay)`:`1–${H.gun} ${AYAD[H.ay-1]} verisi`;
   s+=`<div class="row" style="margin:0 0 8px;gap:8px"><span class="note" style="margin:0"><b>${ayEt(ay)} · kapanış</b> · ${gunN}</span>${XLB}</div>`;
   s+=chips([['tumu','Tümü']].concat(turler),tur,'hat',true)+chips([['','Tümü']].concat(ORD.map(x=>[x,tc(x)])),rg,'harg',true);
@@ -1505,11 +1505,11 @@ function vHArs(){
   s+=rows.map(r=>{const x=r.x;
     const tag=r.h?(r.ok?'<span class="tag t-grn" style="margin:0;flex:none">Tuttu ✓</span>':`<span class="tag t-red" style="margin:0;flex:none">Tutmadı · −${hdeg(r.h-r.g,x.b)}</span>`):'<span class="tag t-yel" style="margin:0;flex:none">Hedefsiz</span>';
     return `<div class="card ${r.bolge===GAB?'ga':''}" data-har="${r.kod}" data-has="${esc(r.S)}" style="padding:8px 12px;cursor:pointer"><div class="row"><span style="min-width:0"><b>${esc(r.ad)}</b> <span class="note" style="margin:0">${esc(tumu?r.S+' · '+x.ad:r.S)}</span></span>${tag}</div>
-      <div class="row" style="font-size:13px;margin-top:3px;flex-wrap:wrap;gap:0 8px"><span>${r.h?`<b style="font-size:15px">${hdeg(r.g,x.b)}</b> / ${hdeg(r.h,x.b)} ${x.b==='TL'?'TL':esc(x.b)} · <b>${yz(r.o)}</b>`:`<b style="font-size:15px">${hdeg(r.g,x.b)}</b> ${x.b==='TL'?'TL':esc(x.b)}`}</span>${x.bn!=null?`<span>kazanç <b class="${r.kz>0?'pos':''}">${nf(r.kz)} TL</b></span>`:''}</div>
-      ${r.h?`<div class="hb"><i class="${r.ok?'':r.o>=.85?'sinir':'geride'}" style="width:${w(r.o)}%"></i><u style="left:${w(1)}%"></u></div>`:''}${x.p?`<div class="note" style="margin:0">Dav ${nf(x.p[0])} · Fırın ${nf(x.p[1])} · Ocak ${nf(x.p[2])}</div>`:''}</div>`}).join('');
-  s+=`<div class="note">Mağazaya dokun: o hedef sayfasının (departman) kapanış kartı açılır; PNG ya da PDF olarak paylaşılır. Ayın son Hedef Kontrol dosyasındaki resmi sonuç (nihai sonuç ajans dosyasıdır). Kapanış dosyası sonradan gelirse bu ay kendiliğinden güncellenir. Kazanç = dosyadaki kurallarla brüt bonus (dosyanın son gününe göre hak edilen). KEA'da hedef ilk baremdir. Kaynak: ${esc(H.kaynak)}</div>`;
+      <div class="row" style="font-size:13px;margin-top:3px;flex-wrap:wrap;gap:0 8px"><span>${r.h?`<b style="font-size:15px">${hdeg(r.g,x.b)}</b> / ${hdeg(r.h,x.b)} ${x.b==='TL'?'TL':esc(x.b)} · <b>${yz(r.o)}</b>`:`<b style="font-size:15px">${hdeg(r.g,x.b)}</b> ${x.b==='TL'?'TL':esc(x.b)}`}</span>${x.bn!=null?`<span>kazanç <b class="${r.kz>0?'pos':''}">${nf(r.kz)} TL</b></span>`:r.bnd!=null?`<span>sayfa kazancı <b class="${r.bnd>0?'pos':''}">${nf(r.bnd)} TL</b></span>`:''}</div>
+      ${r.h?`<div class="hb"><i class="${r.ok?'':r.o>=.85?'sinir':'geride'}" style="width:${w(r.o)}%"></i><u style="left:${w(1)}%"></u></div>`:''}${x.p?`<div class="note" style="margin:0">Dav ${nf(x.p[0])} · Fırın ${nf(x.p[1])} · Ocak ${nf(x.p[2])}</div>`:''}${r.ip?'<div class="note" style="margin:0;color:var(--red)">Ajans dosyasında bu satırın toplam bonusu 0 yazılmış (hak edilmedi)</div>':''}</div>`}).join('');
+  s+=`<div class="note">Mağazaya dokun: o hedef sayfasının (departman) kapanış kartı açılır; PNG ya da PDF olarak paylaşılır. Ayın son Hedef Kontrol dosyasındaki resmi sonuç (nihai sonuç ajans dosyasıdır). Kapanış dosyası sonradan gelirse bu ay kendiliğinden güncellenir. Kazanç = dosyadaki kurallarla brüt bonus (dosyanın son gününe göre hak edilen); kural dosyadaki bonusla tutmayan sayfalarda ajans dosyasının kendi toplam bonusu ("sayfa kazancı", kalem kırılımı yok). KEA'da hedef ilk baremdir. Kaynak: ${esc(H.kaynak)}</div>`;
   XL=()=>({ad:'Hedef Arsiv '+ayEt(ay)+(rg?' '+tc(rg):'')+' '+(tumu?'Tumu':HTUR.find(x=>x[0]===tur)[1]),h:['Kod','Mağaza','SPV','Bölge','Hedef sayfası','Kalem','Hedef','Gerçekleşen','Gerçekleşme %','Durum','Eksik','Kazanç (TL)'],
-    rows:rows.map(r=>[r.kod,r.ad,r.spv,r.bolge,r.S,r.x.ad,r.h||'',r.g,r.h?Math.round(r.o*100):'',r.h?(r.ok?'Tuttu':'Tutmadı'):'Hedefsiz',r.h&&!r.ok?r.h-r.g:'',r.x.bn!=null?r.kz:''])});
+    rows:rows.map(r=>[r.kod,r.ad,r.spv,r.bolge,r.S,r.x.ad,r.h||'',r.g,r.h?Math.round(r.o*100):'',r.h?(r.ok?'Tuttu':'Tutmadı'):'Hedefsiz',r.h&&!r.ok?r.h-r.g:'',r.x.bn!=null?r.kz:r.bnd!=null?'sayfa toplamı '+r.bnd:''])});
   return s;
 }
 /* Hedef Arşiv kartı (v161): kapanmış ayın mağaza × hedef sayfası sonucu tek resim (Hedef Gerçekleştirme Kartı görsel dili);
@@ -1523,7 +1523,7 @@ function arsivResim(kod,sad,ay){
   const up=t=>String(t).toLocaleUpperCase('tr'), pc=v=>'%'+Math.round(v*100), br=b=>b==='TL'?'TL':b, dv=(v,b)=>b==='TL'?para(v):hdeg(v,b);
   const R=items.map(x=>{const h=N(x.h), g=Math.max(N(x.g),0);return {x,h,g,o:h?g/h:null,ok:h?g>=h:null}});
   const hs=R.filter(r=>r.h), tut=hs.filter(r=>r.ok).length, KV=S.bn!=null, kz=KV?N(S.bn)+(hv?N(hv.bn):0):null;
-  const ch=r=>r.x.p?1.95:1.6, HT=.35+1.95+1.75+R.reduce((a,r)=>a+ch(r)+.22,0)+(KV?1.2:0)+.75;
+  const ch=r=>r.x.p?1.95:1.6, HT=.35+1.95+1.75+R.reduce((a,r)=>a+ch(r)+.22,0)+(KV?1.2:0)+.75+(S.iptal?.35:0)+(S.bnd?.35:0);
   const c=document.createElement('canvas'), g=c.getContext('2d'); c.width=W*U; c.height=Math.round(HT*U);
   const font=(pt,w)=>{g.font=`${w||800} ${pt/72*U}px Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`};
   const rb=(x,y,w,h,fc,ec,r)=>{r=Math.min(r==null?.18:r,w/2,h/2);g.beginPath();const X=x*U,Y=y*U,Wd=w*U,Hh=h*U,Rr=r*U;g.moveTo(X+Rr,Y);g.arcTo(X+Wd,Y,X+Wd,Y+Hh,Rr);g.arcTo(X+Wd,Y+Hh,X,Y+Hh,Rr);g.arcTo(X,Y+Hh,X,Y,Rr);g.arcTo(X,Y,X+Wd,Y,Rr);g.closePath();if(fc){g.fillStyle=fc;g.fill()}if(ec){g.strokeStyle=ec;g.lineWidth=1.5;g.stroke()}};
@@ -1559,6 +1559,8 @@ function arsivResim(kod,sad,ay){
     if(x.p)T(Mg+.3,y+1.65,`Davlumbaz ${nf(x.p[0])} · Fırın ${nf(x.p[1])} · Ocak ${nf(x.p[2])}`,12,MUT,'left',700);
     y+=h+.22});
   if(KV){rb(Mg,y,IW,.95,GRN,null,.22); T(Mg+.35,y+.48,'TOPLAM KAZANÇ (BRÜT)',15,'#fff','left',900); T(W-Mg-.35,y+.48,nf(kz)+' TL',22,'#fff','right',900); y+=1.2}
+  if(S.bnd){T(Mg,y+.05,'Kazanç: ajans dosyasındaki toplam bonus (dosyada kalem kırılımı yok).',11,MUT,'left',800);y+=.35}
+  if(S.iptal){T(Mg,y+.05,'Ajans dosyasında bu hedef sayfasının toplam bonusu 0 yazılmış (hak edilmedi).',11,RED,'left',800);y+=.35}
   T(Mg,y+.2,`Kaynak: ${H.kaynak} · ayın son Hedef Kontrol dosyası (nihai sonuç ajans dosyasıdır) · KEA'da hedef ilk baremdir`,9,MUT,'left',600);
   const dosya=`${kod}_${sad}_${AYA}_${H.yil}`.replace(/[^\wÇĞİÖŞÜçğıöşü\-]+/g,'_');
   return {c,ad:dosya+'.png',pdf:dosya+'.pdf',t:`${ad} · ${sad} · ${AYA} ${H.yil}`};
