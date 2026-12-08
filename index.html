@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="167">
+<meta name="surum" content="168">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -304,7 +304,7 @@ body.nvac{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v167</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v168</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -3061,10 +3061,10 @@ ${H.d!=null?`<div style="font-size:12px;color:var(--mut)">son rapordan bu yana $
   {const V=bugunVeri(rg,3), ms=V.ms, acik=ms.reduce((a,m)=>a+['MDA','VC','FOOD','FAEM'].filter(k=>m.k[k]&&perCls(m.k[k].per)==='acik').length,0);
    const ML=magList().map, inR=kod=>{const m=ML.get(kod); return m&&m.bolge!=='ONLINE'&&(!rg||m.bolge===rg)};
    const sz=((D.personel_kisi&&D.personel_kisi.k)||[]).filter(p=>p[2]&&p[7]&&inR(p[0])&&(x=>x!=null&&x>=0&&x<=30)(gunKalan(p[7]))).length;
-   const iz=((D.izin&&D.izin.k)||[]).filter(p=>p[7]>=20&&inR(p[0])).length;
+   const iz=((D.izin&&D.izin.k)||[]).filter(p=>p[7]>=IZS&&inR(p[0])).length;
    const K=[[V.biten.length,'mağaza × departman stoğu bitti','dh:stok','t-red','⛔'],[V.yet.length,'mağazada stok ay sonuna yetmiyor','dh:stok','t-org','⚠'],
      [V.sifir?V.sifir.length:null,'mağaza son rapordan beri satış yapmadı','dh:gid','t-yel','◌'],[acik,'açık nokta (personel aranıyor)','dh:per','t-yel','☺'],
-     [sz,'sözleşme 30 gün içinde bitiyor','dh:per','t-blu','◷'],[iz,'kişinin 20+ gün izni var','dh:izin','t-blu','✈']].filter(x=>x[0]!=null);
+     [sz,'sözleşme 30 gün içinde bitiyor','dh:per','t-blu','◷'],[iz,'kişinin 14+ gün izni var','dh:izin','t-blu','✈']].filter(x=>x[0]!=null);
    const RC={'t-red':['#fbd5d0','#a4261c'],'t-org':['#fde3cf','#8a3b0b'],'t-yel':['#ffe9b8','#7a5200'],'t-blu':['#dbeafe','#1e4f8f']};
    s+='<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 8px">'+K.map(([n,t,g,c,ic])=>{const [bg,fg]=n?RC[c]:['var(--chip)','var(--mut)'];
      return `<div data-pgo="${g}" style="cursor:pointer;border-radius:14px;padding:9px 11px;background:${bg};color:${fg}"><div style="font-size:20px;font-weight:800">${ic} ${nf(n)}</div><div style="font-size:12px;line-height:1.3">${esc(t)}</div></div>`}).join('')+'</div>';}
@@ -3075,7 +3075,8 @@ ${H.d!=null?`<div style="font-size:12px;color:var(--mut)">son rapordan bu yana $
 /* ---- Yıllık İzin (v164): BSH izin dosyası (veri/izin) en yeni personel listesiyle eşlenir (scripts/yillik_izin.py → D.izin).
    Satır: [kod, ad, bölüm, yönetici/grup, giriş, hak, kullanılan, kalan, sonraki hak, çalışma, not, mağaza]. Bölge = mağaza kodundan. ---- */
 const IZG={sup:'Bölge Yöneticileri (Supervisor)',yok:'Güncel personel listesinde yok'};
-const izCls=k=>k>=20?'background:#fbd5d0;color:#a4261c':k>=10?'background:#ffe9b8;color:#7a5200':k>0?'background:#d4efdc;color:#146c37':k<0?'background:#d9d9d9;color:#333':'background:var(--chip);color:var(--mut)';
+const IZS=14;   /* izin sınırı (v168, Hüseyin): 14 gün ve üzeri kırmızı */
+const izCls=k=>k>=IZS?'background:#fbd5d0;color:#a4261c':k>=7?'background:#ffe9b8;color:#7a5200':k>0?'background:#d4efdc;color:#146c37':k<0?'background:#d9d9d9;color:#333':'background:var(--chip);color:var(--mut)';
 const izSay=v=>(Math.round(N(v)*10)/10).toString().replace('.',',');
 function vIzin(){
   const Z=D.izin;
@@ -3086,19 +3087,19 @@ function vIzin(){
   if(rg)A=A.filter(p=>p[3]!==IZG.sup);
   const T=A;   // özet: filtre/aramadan önce
   if(q)A=A.filter(p=>fold(p[1]+' '+p[11]+' '+p[0]).includes(q));
-  if(f==='var')A=A.filter(p=>p[7]>0); else if(f==='20')A=A.filter(p=>p[7]>=20); else if(f==='eksi')A=A.filter(p=>p[7]<0); else if(f==='sifir')A=A.filter(p=>p[7]===0);
+  if(f==='var')A=A.filter(p=>p[7]>0); else if(f==='14')A=A.filter(p=>p[7]>=IZS); else if(f==='eksi')A=A.filter(p=>p[7]<0); else if(f==='sifir')A=A.filter(p=>p[7]===0);
   A=A.slice().sort(srt==='mag'?((a,b)=>String(a[11]).localeCompare(String(b[11]),'tr')||b[7]-a[7]):srt==='yeni'?((a,b)=>String(a[8]).localeCompare(String(b[8]))):((a,b)=>b[7]-a[7]||String(a[1]).localeCompare(String(b[1]),'tr')));
-  const top=T.reduce((a,p)=>a+Math.max(p[7],0),0), var_=T.filter(p=>p[7]>0).length, y20=T.filter(p=>p[7]>=20).length, ek=T.filter(p=>p[7]<0);
+  const top=T.reduce((a,p)=>a+Math.max(p[7],0),0), var_=T.filter(p=>p[7]>0).length, y20=T.filter(p=>p[7]>=IZS).length, ek=T.filter(p=>p[7]<0);
   let s=`<div class="card dep" style="padding:8px 12px"><b>Yıllık izin bakiyesi · ${trT(Z.tarih)} itibarıyla</b><div class="note" style="margin:2px 0 0">Kaynak: ${esc(Z.dosya)} · mağaza/bölüm: ${esc(String(Z.personel_listesi||'').replace(/^BSH_Personel_Listesi_|\.xlsx$/g,''))} personel listesi</div></div>`;
   s+=`<input type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="q" placeholder="Personel ya da mağaza ara…" value="${esc(sel.q||'')}">`+bolgeChips('izrg',rg);
   s+=`<div class="card dep"><div style="text-align:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)"><div style="font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em">Toplam kalan izin${rg?' · '+tc(rg):''}</div><b style="font-size:26px">${izSay(top)}</b><span style="font-size:13px;color:var(--mut)"> gün · ${var_} kişide</span><div class="note" style="margin:2px 0 0">${T.length} kişi · kalanı olanlarda kişi başı ${izSay(var_?top/var_:0)} gün</div></div><div class="g4">`+
-    [['','Hepsi',T.length],['var','Kalanı olan',var_],['20','20+ gün',y20],['eksi','Eksi bakiye',ek.length]].map(([k,b,v])=>`<div class="chip${f===k?' on':''}" data-k="izf" data-v="${k}" style="display:block;text-align:center;cursor:pointer;border-radius:10px;padding:6px 2px"><small style="color:inherit;opacity:.85">${b}</small><br><b style="font-size:18px">${v}</b></div>`).join('')+'</div></div>';
+    [['','Hepsi',T.length],['var','Kalanı olan',var_],['14','14+ gün',y20],['eksi','Eksi bakiye',ek.length]].map(([k,b,v])=>`<div class="chip${f===k?' on':''}" data-k="izf" data-v="${k}" style="display:block;text-align:center;cursor:pointer;border-radius:10px;padding:6px 2px"><small style="color:inherit;opacity:.85">${b}</small><br><b style="font-size:18px">${v}</b></div>`).join('')+'</div></div>';
   if(!rg&&!q&&!f){
-    const R=ORD.map(b=>{const L=T.filter(p=>blg(p)===b);return [b,L.length,L.filter(p=>p[7]>0).length,L.reduce((a,p)=>a+Math.max(p[7],0),0),L.filter(p=>p[7]>=20).length,L.filter(p=>p[7]<0).length]});
-    s+='<div class="card dep"><b>Bölgeler</b><span class="note" style="margin:0"> · bölgeye dokun</span><div class="urow" style="grid-template-columns:1fr 54px 60px 46px 46px;font-size:11px;color:var(--mut)"><span></span><span style="text-align:right">kişi</span><span style="text-align:right">kalan gün</span><span style="text-align:right">20+</span><span style="text-align:right">eksi</span></div>'+
+    const R=ORD.map(b=>{const L=T.filter(p=>blg(p)===b);return [b,L.length,L.filter(p=>p[7]>0).length,L.reduce((a,p)=>a+Math.max(p[7],0),0),L.filter(p=>p[7]>=IZS).length,L.filter(p=>p[7]<0).length]});
+    s+='<div class="card dep"><b>Bölgeler</b><span class="note" style="margin:0"> · bölgeye dokun</span><div class="urow" style="grid-template-columns:1fr 54px 60px 46px 46px;font-size:11px;color:var(--mut)"><span></span><span style="text-align:right">kişi</span><span style="text-align:right">kalan gün</span><span style="text-align:right">14+</span><span style="text-align:right">eksi</span></div>'+
       R.map(r=>`<div class="urow" data-k="izrg" data-v="${esc(r[0])}" style="grid-template-columns:1fr 54px 60px 46px 46px;cursor:pointer${r[0]===GAB?';background:var(--ga,transparent)':''}"><span><b>${esc(tc(r[0]))}</b></span><span style="text-align:right">${r[2]}/${r[1]}</span><span style="text-align:right"><b>${izSay(r[3])}</b></span><span style="text-align:right">${r[4]}</span><span style="text-align:right">${r[5]}</span></div>`).join('')+'</div>';
   }
-  s+=chips([['kalan','Kalana göre'],['mag','Mağazaya göre'],['yeni','Yeni hak tarihi']],srt,'izs')+chips([['','Hepsi'],['var','Kalanı olan'],['20','20+ gün'],['sifir','0 gün'],['eksi','Eksi']],f,'izf');
+  s+=chips([['kalan','Kalana göre'],['mag','Mağazaya göre'],['yeni','Yeni hak tarihi']],srt,'izs')+chips([['','Hepsi'],['var','Kalanı olan'],['14','14+ gün'],['sifir','0 gün'],['eksi','Eksi']],f,'izf');
   s+=`<div class="note" style="margin:0 0 6px">${A.length} kişi · Hak = kıdemle hak edilen toplam gün · Kull. = kullanılan · eksi = hak etmeden kullanılan (avans izin)</div>`;
   const satir=p=>{const yg=gunKalan(p[8]);return `<div class="urow" style="grid-template-columns:1fr auto;align-items:center"><span style="min-width:0"><b>${esc(tc(p[1]))}</b> <small style="color:var(--mut)">${esc(p[2]||'')}</small><br><small style="color:var(--mut)">${esc(p[11]||p[3]||'')}${p[0]?' · '+esc(p[0]):''} · giriş ${trT(p[4])}</small><br><small style="color:var(--mut)">Hak ${izSay(p[5])} · Kull. ${izSay(p[6])} · yeni hak ${trT(p[8])}${yg!=null&&yg>=0&&yg<=31?' <b style="color:#0CA678">('+yg+' gün sonra)</b>':''}</small>${p[10]?`<br><small style="color:#a4261c">${esc(p[10])}</small>`:''}</span><span class="pb" style="${izCls(p[7])};font-size:15px;min-width:44px;text-align:center">${izSay(p[7])}<small style="font-weight:400;font-size:10px"> gün</small></span></div>`};
   const ana=A.filter(p=>p[3]!==IZG.sup&&p[3]!==IZG.yok), sup=A.filter(p=>p[3]===IZG.sup), yok=A.filter(p=>p[3]===IZG.yok);
