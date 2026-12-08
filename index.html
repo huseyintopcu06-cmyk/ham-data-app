@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="168">
+<meta name="surum" content="169">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -304,7 +304,7 @@ body.nvac{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v168</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v169</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -330,9 +330,10 @@ body.nvac{overflow:hidden}
 <button style="--c:#F5C518" data-t="daha" data-s="ihtiyac"><b>☑</b>İhtiyaç</button>
 <button style="--c:#E8590C" data-t="daha" data-s="fiyat"><b>₺</b>Fiyat</button>
 </details>
-<details class="nvg" data-g="hedef" open><summary><span>🎯</span>Hedef</summary>
+<details class="nvg" data-g="hedef" open><summary><span>🎯</span>Hedef ve hakediş</summary>
 <button style="--c:#8BC34A" data-t="daha" data-s="hedef"><b>◎</b>Hedef Ajans</button>
 <button style="--c:#2F9E44" data-t="daha" data-s="harsiv"><b>⌛</b>Hedef Arşiv</button>
+<button style="--c:#843C0C" data-t="daha" data-s="hk"><b>◈</b>Hakediş</button>
 </details>
 <details class="nvg" data-g="per" open><summary><span>👥</span>Personel</summary>
 <button style="--c:#22B8E6" data-t="daha" data-s="per"><b>☺</b>Personel</button>
@@ -467,7 +468,7 @@ function table(t,opts){
 }
 /* Bölgem: başlıktaki seçim. Seçiliyse sayfalardaki bölge filtreleri o bölgeye kilitlenir ve bölge düğmeleri gizlenir (Kategori sıralaması hariç: orada varsayılan olur, kıyas için değiştirilebilir). Boş = Key Account, her şey. */
 let BLG=LS.get('bolgem')||'';
-const BKEYS=['izrg','stg','dkg','bgrg','bd','mrg','urg','brg2','hrg','grg','prg','irg','harg','sarg'];
+const BKEYS=['hkrg','izrg','stg','dkg','bgrg','bd','mrg','urg','brg2','hrg','grg','prg','irg','harg','sarg'];
 function chips(items,cur,key,wrap){
   if(BLG&&BKEYS.includes(key))return '';
   return '<div class="chips'+(wrap?' wrap':'')+'">'+items.map(([id,label])=>`<button class="chip ${id===cur?'on':''}" data-k="${key}" data-v="${esc(id)}">${esc(label)}</button>`).join('')+'</div>';
@@ -1097,6 +1098,7 @@ function vMagDetay(kod){
     s+=`<details class="card dep"><summary style="display:block;padding:0"><div class="dh2"><b>${esc(KLAB[k]||k)}</b>${x.rank?`<span>TR #${x.rank}</span>`:''}${yet?'<span class="tag t-org">Ay sonuna yetmiyor</span>':''}${sgTag(x.main>0?stokGun(x.main,x.sat==null?null:x.sat+N(x.gel),0):null)}</div>
       <div class="g4"><div><small>Sell-out</small><b>${nf(x.main)}</b></div><div><small>Tahmin</small><b class="or">${x.fc!=null?nf(x.fc):'–'}</b></div><div><small>Satılabilir stok</small><b>${x.sat!=null?nf(x.sat):'–'}</b></div><div><small>Açık sipariş</small><b>${nf(x.gel)}</b></div></div>${x.set?`<div class="note" style="margin:6px 0 0">Satılabilir set <b>${nf(x.set.reduce((a,b)=>a+b,0))}</b> · Siyah ${nf(x.set[0])} · Beyaz ${nf(x.set[1])} · Gri ${nf(x.set[2])}${x.set[3]?` · Inox ${nf(x.set[3])}`:''}</div>`:''}${yorumHtml(yorumMag(m,k))}${KR?'<div class="dbtn"><span class="a">Detayı aç · sell-out, stok, modeller</span><span class="b">Detayı kapat</span><i>▾</i></div>':''}</summary>${detay}</details>`;
   });
+  s+=hkMagKart(kod);
   s+=hedefBolum(kod);
   s+=grafikBolum(kod);
   s+='<h2>Personel</h2><div class="card dep"><div class="pbs">'+['MDA','VC','FOOD','FAEM'].map(k=>{const x=m.k[k];return `<div><small>${k}</small><span class="pb ${perCls(x&&x.per)}">${esc(perTxt(x&&x.per))}</span></div>`}).join('')+'</div></div>';
@@ -2648,6 +2650,7 @@ function vDaha(){
   if(sub==='sarsiv')return back+vSArs();
   if(sub==='per')return back+vPer();
   if(sub==='izin')return back+vIzin();
+  if(sub==='hk')return back+vHk();
   if(sub==='ihtiyac')return back+vIht();
   if(sub==='brand')return back+vBrand();
   if(sub==='gecmis')return back+vGecmis();
@@ -2667,6 +2670,7 @@ function vDaha(){
           ['harsiv','⌛','HEDEF ARŞİV','Kapanmış ayların hedef sonucu (ayın son Hedef Kontrol dosyası): tuttu / tutmadı, gerçekleşme, kazanç · yıl ve ay seçimi'],
           ['sarsiv','⇅','SIRALAMA ARŞİV','Mağazalar ay ay hangi sırada kapattı: MDA, Ankastre, VC, FOOD, FAEM, Hava · yıl ve ay seçimi'],
           ['per','☺','Personel','Mağaza × departman promotör durumu; mağazaya dokun: çalışanlar, giriş ve son gün · süreli/süresiz'],
+          ['hk','◈','Hakediş','Oyun planı hakedişleri: VC ve FAEM, ay ay mağaza bazında · bölge toplamları · mağaza ya da liste PNG / PDF paylaş'],
           ['izin','✈','Yıllık İzin','Personelin kalan yıllık izin günü: hak edilen, kullanılan, eksi bakiye, yeni hak tarihi · bölge ve mağaza']]
     .map(([k,ic,b,t])=>`<div class="card"><div class="sm" data-dh="${k}"><div class="rk">${ic}</div><div class="nm"><b>${b}</b><span style="white-space:normal">${t}</span></div><span class="chev">›</span></div></div>`).join('');
 }
@@ -3009,6 +3013,127 @@ async function personelPdf(){
   const f=new File([blob],ad,{type:'application/pdf'});
   try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'BSH Personel'});return} }catch(e){if(e&&e.name==='AbortError')return}
   excelIndir(f); toast('PDF kaydedildi (İndirilenler)');
+}
+/* ---- Hakediş (v169): oyun planı hakedişleri, VC ve FAEM, ay ay mağaza bazında (D.hakedis ← veri/hakedis kümülatif dosya).
+   Yalnız takip: hesaplama merkezde. Sayfa (daha:hk) + mağaza sayfasında kart; mağaza ya da liste için PNG / PDF paylaşımı. ---- */
+const HKC={vc:'#2E75B6',faem:'#843C0C',t:'#595959'}, HKL={vc:'VC',faem:'FAEM',t:'VC + FAEM'};
+function hkVeri(){
+  const Z=D.hakedis; if(!Z)return null;
+  if(Z._c&&Z._c.D===D)return Z._c;
+  const ML=magList().map, n=Z.aylar.length, kods=[...new Set(Object.keys(Z.vc||{}).concat(Object.keys(Z.faem||{})))];
+  const S=kods.map(kod=>{const m=ML.get(kod), vc=(Z.vc||{})[kod]||Array(n).fill(0), fa=(Z.faem||{})[kod]||Array(n).fill(0);
+    const ad=m?m.ad:String(Z.ad[kod]||kod).replace(/\s+T\d{3}\s+\d+$/,'').replace(/^T\d{7}\s+/,'');
+    return {kod,ad,bolge:m?m.bolge:'',m,vc,faem:fa,t:vc.map((v,i)=>v+fa[i])}});
+  return Z._c={D,S,n,aylar:Z.aylar};
+}
+const hkTop=a=>a.reduce((x,y)=>x+y,0);
+function hkCubuk(A,aylar,yalin,h){   // A: [[seri, renk], ...] üst üste · yalin: ay adı yok (liste içi küçük grafik)
+  const n=aylar.length, tot=aylar.map((_,i)=>A.reduce((t,[x])=>t+x[i],0)), mx=Math.max(...tot,1), W=330, bw=W/n;
+  const ek=yalin?0:16; let r=`<svg viewBox="0 0 ${W} ${h+ek}" ${yalin?'preserveAspectRatio="none" ':''}style="width:100%;height:${h+ek}px;display:block" aria-hidden="true">`;
+  aylar.forEach((a,i)=>{let y=h; A.forEach(([x,c])=>{const hh=x[i]/mx*(h-4); if(hh>0){r+=`<rect x="${(i*bw+bw*.16).toFixed(1)}" y="${(y-hh).toFixed(1)}" width="${(bw*.68).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${c}"/>`; y-=hh}});
+    if(!yalin)r+=`<text x="${(i*bw+bw/2).toFixed(1)}" y="${h+12}" text-anchor="middle" style="font-size:8.5px;fill:var(--mut)">${esc(a.slice(0,3))}</text>`});
+  return r+'</svg>';
+}
+const hkK=v=>v>=1e6?(Math.round(v/1e5)/10).toString().replace('.',',')+' M':v>=1e3?nf(Math.round(v/1e3))+' bin':nf(v);
+function hkSeri(x,k){return k==='vc'?x.vc:k==='faem'?x.faem:x.t}
+function vHk(){
+  const V=hkVeri();
+  if(!V)return '<div class="msg">Hakediş verisi yok.<br>Dosya Quva deposunda <b>veri/hakedis/Oyun_Plani_Hakedis_Ocak-&lt;Ay&gt;_2026.xlsx</b> olmalı.</div>';
+  const rg=BLG||sel.hkrg||'', k=sel.hkk||'t', q=fold(sel.q), srt=sel.hks||'top', n=V.n, son=n-1, A=V.aylar;
+  let L=V.S.filter(x=>!rg||x.bolge===rg);
+  const T=L, sum=(arr,kk)=>A.map((_,i)=>arr.reduce((t,x)=>t+hkSeri(x,kk)[i],0));
+  const tv=sum(T,'vc'), tf=sum(T,'faem'), tt=tv.map((v,i)=>v+tf[i]), ts=k==='vc'?tv:k==='faem'?tf:tt;
+  if(q)L=L.filter(x=>fold(x.ad+' '+x.kod).includes(q));
+  L=L.filter(x=>hkTop(hkSeri(x,k))>0).sort(srt==='son'?((a,b)=>hkSeri(b,k)[son]-hkSeri(a,k)[son]||hkTop(hkSeri(b,k))-hkTop(hkSeri(a,k))):srt==='ad'?((a,b)=>a.ad.localeCompare(b.ad,'tr')):((a,b)=>hkTop(hkSeri(b,k))-hkTop(hkSeri(a,k))));
+  const fark=son>0&&ts[son-1]?ts[son]/ts[son-1]-1:null, aktif=T.filter(x=>hkSeri(x,k)[son]>0).length;
+  let s=`<div class="card dep" style="padding:8px 12px"><b>Oyun planı hakedişleri · ${esc(A[0])}–${esc(A[son])} 2026</b><div class="note" style="margin:2px 0 0">Kaynak: ${esc(D.hakedis.dosya)} · yalnız takip, hesaplama merkezde · ciro/hedef bu dosyada yok</div></div>`;
+  s+=`<input type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="q" placeholder="Mağaza ara…" value="${esc(sel.q||'')}">`+bolgeChips('hkrg',rg)+chips([['t','VC + FAEM'],['vc','VC'],['faem','FAEM']],k,'hkk');
+  s+=`<div class="card dep"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em">${esc(HKL[k])} toplam${rg?' · '+tc(rg):' · Türkiye'}</div><b style="font-size:26px">${hkK(hkTop(ts))}</b><span style="color:var(--mut)"> TL</span></div>
+    <div style="text-align:right;font-size:12.5px"><div style="color:var(--mut)">${esc(A[son])}</div><b style="font-size:17px">${hkK(ts[son])} TL</b>${fark!=null?`<div style="font-weight:700;color:${fark>=0?'var(--ok)':'var(--bad)'}">${fark>=0?'▲ +':'▼ '}${Math.round(fark*100)}% önceki aya göre</div>`:''}</div></div>
+    ${hkCubuk(k==='t'?[[tv,HKC.vc],[tf,HKC.faem]]:[[ts,HKC[k]]],A,null,92)}
+    <div class="note" style="margin:4px 0 0">${k==='t'?'<span style="color:'+HKC.vc+'">■</span> VC · <span style="color:'+HKC.faem+'">■</span> FAEM · ':''}VC ${hkK(hkTop(tv))} · FAEM ${hkK(hkTop(tf))} · ${esc(A[son])}'da hakediş alan ${aktif} mağaza</div></div>`;
+  if(!rg&&!q){
+    const R=ORD.map(b=>{const X=T.filter(x=>x.bolge===b);return [b,hkTop(sum(X,'vc')),hkTop(sum(X,'faem')),sum(X,k)[son],X.filter(x=>hkTop(hkSeri(x,k))>0).length]}).sort((a,b)=>(b[1]+b[2])-(a[1]+a[2]));
+    s+='<div class="card dep"><b>Bölgeler</b><span class="note" style="margin:0"> · bölgeye dokun</span><div class="urow" style="grid-template-columns:1fr 62px 62px 62px;font-size:11px;color:var(--mut)"><span></span><span style="text-align:right">VC</span><span style="text-align:right">FAEM</span><span style="text-align:right">'+esc(A[son].slice(0,3))+'</span></div>'+
+      R.map(r=>`<div class="urow" data-k="hkrg" data-v="${esc(r[0])}" style="grid-template-columns:1fr 62px 62px 62px;cursor:pointer"><span><b>${esc(tc(r[0]))}</b> <small style="color:var(--mut)">${r[4]} mğz</small></span><span style="text-align:right">${hkK(r[1])}</span><span style="text-align:right">${hkK(r[2])}</span><span style="text-align:right"><b>${hkK(r[3])}</b></span></div>`).join('')+'</div>';
+  }
+  s+=chips([['top','Toplama göre'],['son',esc(A[son])+' ayına göre'],['ad','Ada göre']],srt,'hks');
+  s+=`<div style="display:flex;gap:6px;align-items:center;margin:0 0 8px"><span class="note" style="margin:0;flex:1">${L.length} mağaza · dokun: ay ay tablo</span><button class="chip" data-hkp="liste:png">⇪ Resim</button><button class="chip" data-hkp="liste:pdf">⇪ PDF</button></div>`;
+  s+='<div class="card dep">'+(L.length?L.map((x,i)=>{const se=hkSeri(x,k), ac=sel.hkm===x.kod;
+    return `<div class="urow" data-hkm="${esc(x.kod)}" style="grid-template-columns:22px 1fr 92px 64px;align-items:center;cursor:pointer;${x.bolge===GAB?'background:var(--ga,transparent)':''}"><span style="color:var(--mut);font-size:12px">${i+1}</span><span style="min-width:0"><b>${esc(x.ad)}</b><br><small style="color:var(--mut)">${esc(x.kod)}${x.bolge?' · '+esc(tc(x.bolge)):''}${k==='t'?' · VC '+hkK(hkTop(x.vc))+' · FAEM '+hkK(hkTop(x.faem)):''}</small></span><span>${hkCubuk(k==='t'?[[x.vc,HKC.vc],[x.faem,HKC.faem]]:[[se,HKC[k]]],A,1,22)}</span><span style="text-align:right"><b>${hkK(hkTop(se))}</b><br><small style="color:var(--mut)">${esc(A[son].slice(0,3))} ${hkK(se[son])}</small></span></div>`+(ac?hkDetay(x,V):'')}).join(''):'<div class="note">Bu seçimde hakediş yok.</div>')+'</div>';
+  return s;
+}
+function hkDetay(x,V){
+  const A=V.aylar;
+  return `<div style="padding:6px 4px 12px;border-bottom:1px solid var(--line)"><div class="urow" style="grid-template-columns:1fr 80px 80px 84px;font-size:11px;color:var(--mut)"><span>Ay</span><span style="text-align:right;color:${HKC.vc}">VC</span><span style="text-align:right;color:${HKC.faem}">FAEM</span><span style="text-align:right">Toplam</span></div>`+
+    A.map((a,i)=>`<div class="urow" style="grid-template-columns:1fr 80px 80px 84px;font-size:13px"><span>${esc(a)}</span><span style="text-align:right">${x.vc[i]?nf(x.vc[i]):'–'}</span><span style="text-align:right">${x.faem[i]?nf(x.faem[i]):'–'}</span><span style="text-align:right"><b>${x.t[i]?nf(x.t[i]):'–'}</b></span></div>`).join('')+
+    `<div class="urow" style="grid-template-columns:1fr 80px 80px 84px;font-size:13px;font-weight:800"><span>Toplam</span><span style="text-align:right">${nf(hkTop(x.vc))}</span><span style="text-align:right">${nf(hkTop(x.faem))}</span><span style="text-align:right">${nf(hkTop(x.t))}</span></div>
+    <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button class="chip" data-hkp="mag:png:${esc(x.kod)}">⇪ Resim</button><button class="chip" data-hkp="mag:pdf:${esc(x.kod)}">⇪ PDF</button></div></div>`;
+}
+function hkMagKart(kod){
+  const V=hkVeri(); if(!V)return '';
+  const x=V.S.find(z=>z.kod===kod); if(!x||!hkTop(x.t))return '';
+  const A=V.aylar, son=V.n-1;
+  return `<details class="card dep"><summary style="display:block;padding:0"><div class="dh2"><b>Hakediş (oyun planı)</b><span>${esc(A[0])}–${esc(A[son])}</span></div>
+    <div class="g4" style="grid-template-columns:repeat(3,1fr)"><div><small style="color:${HKC.vc}">VC</small><b>${hkK(hkTop(x.vc))}</b></div><div><small style="color:${HKC.faem}">FAEM</small><b>${hkK(hkTop(x.faem))}</b></div><div><small>${esc(A[son])}</small><b>${hkK(x.t[son])}</b></div></div>
+    ${hkCubuk([[x.vc,HKC.vc],[x.faem,HKC.faem]],A,null,60)}<div class="note" style="margin:4px 0 0;text-align:center">dokun: ay ay tablo · Resim / PDF paylaş ▾</div></summary>${hkDetay(x,V)}</details>`;
+}
+/* PNG / PDF: mağaza kartı ya da o anki liste (bölge + VC/FAEM seçimi) */
+function hkCanvas(tur,kod){
+  const V=hkVeri(), A=V.aylar, n=V.n, son=n-1;
+  const css=getComputedStyle(document.documentElement), ac=css.getPropertyValue('--ac').trim()||'#3b6fc4', ae=css.getPropertyValue('--ae').trim()||'#16294a';
+  const W=1080, P=44, X0=P+24, IW=W-2*P-48, c=document.createElement('canvas'), g=c.getContext('2d');
+  const font=(w,s)=>g.font=`${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+  const rr=(X,Y,w,hh,r)=>{g.beginPath();g.moveTo(X+r,Y);g.arcTo(X+w,Y,X+w,Y+hh,r);g.arcTo(X+w,Y+hh,X,Y+hh,r);g.arcTo(X,Y+hh,X,Y,r);g.arcTo(X,Y,X+w,Y,r);g.closePath()};
+  const T=(t,x,y,w,s,col,al)=>{font(w,s);g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y);g.textAlign='left'};
+  const fit=(t,mw,w,s)=>{font(w,s);t=String(t);while(t.length>3&&g.measureText(t).width>mw)t=t.slice(0,-2);return t};
+  let x=null,L=null,baslik='',alt='';
+  if(tur==='mag'){x=V.S.find(z=>z.kod===kod); if(!x)return null; baslik=x.ad; alt=`${x.kod}${x.bolge?' · '+tc(x.bolge):''} · VC + FAEM`}
+  else{const rg=BLG||sel.hkrg||'', k=sel.hkk||'t', srt=sel.hks||'top'; L=V.S.filter(z=>(!rg||z.bolge===rg)&&hkTop(hkSeri(z,k))>0);
+    L.sort(srt==='son'?((a,b)=>hkSeri(b,k)[son]-hkSeri(a,k)[son]):srt==='ad'?((a,b)=>a.ad.localeCompare(b.ad,'tr')):((a,b)=>hkTop(hkSeri(b,k))-hkTop(hkSeri(a,k))));
+    baslik='Hakediş · '+(rg?tc(rg):'Türkiye'); alt=`${HKL[k]} · ${L.length} mağaza`}
+  const RH=54, H=tur==='mag'?P+300+300+110+(n+2)*RH+110+P:P+250+60+(L.length+1)*RH+90+P;
+  c.width=W; c.height=H;
+  const bg=g.createLinearGradient(0,0,W,H); bg.addColorStop(0,ac); bg.addColorStop(1,ae); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  g.fillStyle='#fff'; rr(P/2,P/2,W-P,H-P,48); g.fill();
+  let Y=P+62; T('OYUN PLANI HAKEDİŞ',X0,Y,700,30,'#1F3864'); T(`${A[0]}–${A[son]} 2026`,W-P-24,Y,500,26,'#667085','right');
+  Y+=78; T(fit(baslik,IW,800,50),X0,Y,800,50,'#16202e'); Y+=46; T(alt,X0,Y,500,28,'#667085');
+  if(tur==='mag'){
+    Y+=40; const B=[['VC',hkTop(x.vc),HKC.vc],['FAEM',hkTop(x.faem),HKC.faem],['TOPLAM',hkTop(x.t),'#16202e']], tw=(IW-32)/3;
+    B.forEach(([l,v,col],i)=>{const tx=X0+i*(tw+16); g.fillStyle='#f1f5fb'; rr(tx,Y,tw,130,28); g.fill(); T(l,tx+tw/2,Y+40,600,22,'#667085','center'); T(nf(v)+' TL',tx+tw/2,Y+100,800,44,col,'center')});
+    Y+=170; const mx=Math.max(...x.t,1), bw=IW/n, ch=220;
+    A.forEach((a,i)=>{let yy=Y+ch; [[x.vc[i],HKC.vc],[x.faem[i],HKC.faem]].forEach(([v,col])=>{const hh=v/mx*(ch-10); if(hh>0){g.fillStyle=col; rr(X0+i*bw+bw*.15,yy-hh,bw*.7,hh,6); g.fill(); yy-=hh}});
+      T(a.slice(0,3),X0+i*bw+bw/2,Y+ch+30,600,20,'#667085','center')});
+    Y+=ch+90;
+    const cx=[X0,X0+IW*.45,X0+IW*.66,X0+IW*.87], hd=[['Ay','#16202e'],['VC',HKC.vc],['FAEM',HKC.faem],['Toplam','#16202e']];
+    hd.forEach(([t,col],i)=>T(t,i?cx[i]+IW*.12:cx[0],Y,700,25,col,i?'right':'left')); Y+=16;
+    A.concat(['Toplam']).forEach((a,i)=>{const tp=i===n, v=tp?[hkTop(x.vc),hkTop(x.faem),hkTop(x.t)]:[x.vc[i],x.faem[i],x.t[i]];
+      if(i%2===0||tp){g.fillStyle=tp?'#fce4d6':'#f6f8fc'; rr(X0-10,Y+6,IW+20,RH-6,14); g.fill()}
+      T(a,cx[0]+6,Y+40,tp?800:600,26,'#16202e'); v.forEach((z,j)=>T(z?nf(z):'–',cx[j+1]+IW*.12,Y+40,tp||j===2?800:600,26,'#16202e','right')); Y+=RH});
+  }else{
+    Y+=64; const k=sel.hkk||'t', ik=k==='t';
+    const C=ik?[['Mağaza',.40,'#16202e'],['VC',.60,HKC.vc],['FAEM',.74,HKC.faem],['Toplam',.88,'#16202e'],[A[son].slice(0,3),1,'#16202e']]:[['Mağaza',.62,'#16202e'],['Toplam '+HKL[k],.84,HKC[k]],[A[son],1,'#16202e']];
+    T('#',X0,Y,700,23,'#667085'); T('Mağaza',X0+52,Y,700,23,'#16202e'); C.slice(1).forEach(([t,r,col])=>T(t,X0+IW*r,Y,700,23,col,'right'));
+    Y+=14;
+    const sat=(z,i,tp)=>{const v=ik?[hkTop(z.vc),hkTop(z.faem),hkTop(z.t),z.t[son]]:[hkTop(hkSeri(z,k)),hkSeri(z,k)[son]];
+      if(tp){g.fillStyle='#fce4d6'; rr(X0-10,Y+6,IW+20,RH-6,14); g.fill()} else if(z.bolge===GAB||i%2===0){g.fillStyle=z.bolge===GAB?'#fff4d6':'#f6f8fc'; rr(X0-10,Y+6,IW+20,RH-6,14); g.fill()}
+      if(!tp)T(String(i+1),X0,Y+40,600,21,'#667085'); T(tp?'TOPLAM':fit(z.ad,IW*C[0][1]-56,700,24),X0+52,Y+40,tp?800:700,24,'#16202e');
+      v.forEach((x,j)=>T(x?nf(x):'–',X0+IW*C[j+1][1],Y+40,tp||j===v.length-2?800:600,23,ik?C[j+1][2]:'#16202e','right')); Y+=RH};
+    L.forEach((z,i)=>sat(z,i,false));
+    const top={vc:A.map((_,i)=>L.reduce((t,z)=>t+z.vc[i],0)),faem:A.map((_,i)=>L.reduce((t,z)=>t+z.faem[i],0))}; top.t=top.vc.map((v,i)=>v+top.faem[i]); sat(top,0,true);
+  }
+  T('Tutarlar TL · yalnız takip, hesaplama merkezde · '+(D.olusturma||''),W/2,H-P-30,500,21,'#98a2b3','center');
+  return c;
+}
+async function hkPaylas(arg){
+  const [tur,bic,kod]=arg.split(':'); let c; try{c=hkCanvas(tur,kod)}catch(e){toast('Hazırlanamadı');return}
+  if(!c){toast('Veri yok');return}
+  const V=hkVeri(), ad=('Hakedis_'+(tur==='mag'?(V.S.find(z=>z.kod===kod)||{}).ad||kod:(BLG||sel.hkrg?tc(BLG||sel.hkrg):'Turkiye')+'_'+(sel.hkk||'t'))+'_'+V.aylar[V.n-1]).replace(/[^\wÇĞİÖŞÜçğıöşü\-]+/g,'_');
+  let f;
+  if(bic==='pdf'){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)); f=new File([await pdfYap([{b,w:c.width,h:c.height}])],ad+'.pdf',{type:'application/pdf'})}
+  else{const b=await new Promise(r=>c.toBlob(r,'image/png')); f=new File([b],ad+'.png',{type:'image/png'})}
+  try{ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ad});return} }catch(e){if(e&&e.name==='AbortError')return}
+  excelIndir(f); toast((bic==='pdf'?'PDF':'Resim')+' kaydedildi (İndirilenler)');
 }
 /* ---- Pano (v167): açılış sayfası. Ay ilerlemesi halkası, departman kartları (gün gün çizgi), hedef durumu, bölge İHS çubukları, dikkat kutuları.
    Her şey mevcut veriden: magList (satış, tahmin, geçen ay, stok, personel), D.gecmis (gün gün), hedefHepsi (Bugün ile aynı ham data sınıflaması),
@@ -3394,6 +3519,8 @@ function render(keep){
   const q=$('#q'); if(q)q.oninput=()=>{sel.q=q.value;yaz(q)};
   const go=(t,fn)=>{pgKaydet();tab=t;LS.set('tab',t);if(fn)fn();render();window.scrollTo(0,0)};
   M.querySelectorAll('[data-mk]').forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.mk; if(k===ANKK){toast('Ankara mağazaları MDA/Ankastre stoğunu ortak depodan kullanır');return} go('mag',()=>{sel.mk=k})});
+  M.querySelectorAll('[data-hkm]').forEach(el=>el.onclick=()=>{sel.hkm=sel.hkm===el.dataset.hkm?'':el.dataset.hkm;render()});
+  M.querySelectorAll('[data-hkp]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();hkPaylas(el.dataset.hkp)});
   M.querySelectorAll('[data-pgo]').forEach(el=>el.onclick=e=>{e.stopPropagation(); const [t,v]=el.dataset.pgo.split(':');
     if(t==='kat')go('kat',()=>{sel.kat=v;sel.kv='mag';sel.rg=BLG||''}); else if(t==='dh')go('daha',()=>{sel.dh=v;sel.dhfrom='pano';sel.dhnav=false;sel.q=''}); else go(t)});
   M.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(b.dataset.back==='mk')sel.mk=null;if(b.dataset.back==='dh'){sel.dh='';if(sel.dhfrom){tab=sel.dhfrom;sel.dhfrom='';LS.set('tab',tab)}}render();window.scrollTo(0,0)});
