@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="164">
+<meta name="surum" content="165">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -276,34 +276,75 @@ main{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 .setup{border-radius:24px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .setup .go,.go{border-radius:999px}
 #zoom button{border-radius:999px}
+/* v165: alt menü kaldırıldı → soldan açılan, kategorili sayfa menüsü (başlıktaki ☰) */
+#mnu{font-size:14px;font-weight:700;padding:7px 14px;position:relative;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mnu.al::after{content:'';position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#e5484d}
+#dro{position:fixed;inset:0;z-index:19;background:rgba(10,20,40,.42);opacity:0;pointer-events:none;transition:opacity .2s}
+#dro.ac{opacity:1;pointer-events:auto}
+nav#nv{position:fixed;top:0;bottom:0;left:0;right:auto;width:min(84vw,330px);z-index:20;display:block;overflow-y:auto;overscroll-behavior:contain;
+  transform:translateX(-105%);transition:transform .22s ease;border-radius:0 24px 24px 0;padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 16px);background:var(--card)}
+nav#nv.ac{transform:none}
+nav#nv .nvt{display:flex;justify-content:space-between;align-items:center;padding:4px 8px 10px;font-size:17px}
+#nvx{background:var(--chip);border:0;border-radius:999px;width:34px;height:34px;font-size:15px;color:var(--ink)}
+nav#nv .nvg{border-top:1px solid var(--line);padding:2px 0}
+nav#nv summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 8px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+nav#nv summary::-webkit-details-marker{display:none}
+nav#nv summary::after{content:'›';margin-left:auto;font-size:18px;transition:transform .15s}
+nav#nv details[open]>summary::after{transform:rotate(90deg)}
+nav#nv button:not(#nvx){display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;flex:none;margin:1px 0;padding:9px 12px;border-radius:14px;font-size:15px;font-weight:600;letter-spacing:0;line-height:1.2;color:var(--ink);text-align:left}
+nav#nv button b{font-size:19px;width:26px;text-align:center;flex:none}
+nav#nv button.on{margin:1px 0;padding:9px 12px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--ink);font-weight:800;box-shadow:inset 4px 0 0 var(--c)}
+nav#nv button.al::after{top:50%;right:14px;margin-top:-4px}
+#nvson{display:flex;gap:6px;flex-wrap:wrap;padding:0 6px 10px}
+#nvson:empty{display:none}
+#nvson .chip{font-size:12.5px;padding:6px 11px}
+main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#toast{bottom:calc(22px + env(safe-area-inset-bottom))}
+body.nvac{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v164</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:flex-end;margin-top:6px"><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v165</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ <span id="mnuad">Özet</span></button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
-<nav id="nv">
-<button style="--c:#4F8EF7" data-t="ozet" class="on"><b>▦</b>Özet</button>
+<div id="dro"></div>
+<nav id="nv"><div class="nvt"><b>Sayfalar</b><button id="nvx" title="Kapat">✕</button></div>
+<div id="nvson"></div>
+<details class="nvg" data-g="ana" open><summary><span>⭐</span>Ana</summary>
+<button style="--c:#4F8EF7" data-t="ozet"><b>▦</b>Özet</button>
 <button style="--c:#5C6BC0" data-t="daha" data-s="bugun"><b>✔</b>Bugün</button>
-<button style="--c:#8D6E63" data-t="daha" data-s="stok"><b>▥</b>Stok</button>
+</details>
+<details class="nvg" data-g="satis" open><summary><span>📊</span>Satış</summary>
 <button style="--c:#FF9800" data-t="kat"><b>☰</b>Kategori</button>
 <button style="--c:#2ECC71" data-t="mag"><b>⌂</b>Mağaza</button>
+<button style="--c:#FF5FA2" data-t="daha" data-s="gid"><b>↗</b>Gidişat</button>
+<button style="--c:#FB7B3C" data-t="daha" data-s="img"><b>▣</b>Sıralama Görsel</button>
+<button style="--c:#D9480F" data-t="daha" data-s="sarsiv"><b>⇅</b>Sıralama Arşiv</button>
+</details>
+<details class="nvg" data-g="stok" open><summary><span>📦</span>Stok ve ürün</summary>
+<button style="--c:#8D6E63" data-t="daha" data-s="stok"><b>▥</b>Stok</button>
 <button style="--c:#B266E0" data-t="urun"><b>⌕</b>Ara</button>
 <button style="--c:#F0544F" data-t="trf"><b>⇄</b>Transfer</button>
+<button style="--c:#F5C518" data-t="daha" data-s="ihtiyac"><b>☑</b>İhtiyaç</button>
+<button style="--c:#E8590C" data-t="daha" data-s="fiyat"><b>₺</b>Fiyat</button>
+</details>
+<details class="nvg" data-g="hedef" open><summary><span>🎯</span>Hedef</summary>
+<button style="--c:#8BC34A" data-t="daha" data-s="hedef"><b>◎</b>Hedef Ajans</button>
+<button style="--c:#2F9E44" data-t="daha" data-s="harsiv"><b>⌛</b>Hedef Arşiv</button>
+</details>
+<details class="nvg" data-g="per" open><summary><span>👥</span>Personel</summary>
+<button style="--c:#22B8E6" data-t="daha" data-s="per"><b>☺</b>Personel</button>
+<button style="--c:#0CA678" data-t="daha" data-s="izin"><b>✈</b>Yıllık İzin</button>
+</details>
+<details class="nvg" data-g="rapor" open><summary><span>📑</span>Raporlar</summary>
 <button style="--c:#14B8A6" data-t="daha" data-s="brand"><b>▤</b>BRAND</button>
 <button style="--c:#7C5CFF" data-t="daha" data-s="gecmis"><b>◷</b>BSH Geçmiş</button>
 <button style="--c:#E8590C" data-t="daha" data-s="sunum"><b>▶</b>Bölge Sunum</button>
-<button style="--c:#E8590C" data-t="daha" data-s="fiyat"><b>₺</b>Fiyat</button>
-<button style="--c:#F5C518" data-t="daha" data-s="ihtiyac"><b>☑</b>İhtiyaç</button>
-<button style="--c:#FF5FA2" data-t="daha" data-s="gid"><b>↗</b>Gidişat</button>
-<button style="--c:#8BC34A" data-t="daha" data-s="hedef"><b>◎</b>Hedef Ajans</button>
-<button style="--c:#2F9E44" data-t="daha" data-s="harsiv"><b>⌛</b>Hedef Arşiv</button>
-<button style="--c:#22B8E6" data-t="daha" data-s="per"><b>☺</b>Personel</button>
-<button style="--c:#0CA678" data-t="daha" data-s="izin"><b>✈</b>Yıllık İzin</button>
-<button style="--c:#FB7B3C" data-t="daha" data-s="img"><b>▣</b>Sıralama Görsel</button>
-<button style="--c:#D9480F" data-t="daha" data-s="sarsiv"><b>⇅</b>Sıralama Arşiv</button>
+</details>
+<details class="nvg" data-g="sis" open><summary><span>⚙</span>Sistem</summary>
 <button style="--c:#94A3B8" data-t="daha" data-s="gunluk" id="navgun"><b>⟳</b>Güncelleme</button>
+</details>
 </nav>
 <div id="tp"><div class="sheet"><h3>Mod</h3><div class="modes" id="tpm"></div><h3>Renk</h3><div class="sws" id="tps"></div></div></div>
 <div id="toast"></div>
@@ -3275,7 +3316,7 @@ function render(keep){
   if(!D)return;
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab&&(tab!=='daha'||(b.dataset.s||'')===(sel.dh||''))));
   const ng=$('#navgun'); if(ng){const g0=D.gunluk&&D.gunluk[0]; ng.classList.toggle('al',!!(g0&&/^(hata|uyari)$/.test(g0.tur)))}
-  const on=document.querySelector('nav button.on'); if(on&&on.scrollIntoView)on.scrollIntoView({inline:'nearest',block:'nearest'});
+  navGuncelle();
   if(BLG){BKEYS.forEach(k=>{sel[k]=BLG}); if(sel.rg==null)sel.rg=BLG}
   if(!(tab==='daha'&&sel.dh==='hedef'))sel.hay='';
   const y=window.scrollY; XL=null;
@@ -3324,7 +3365,25 @@ function render(keep){
    Bulunulan sayfanın düğmesine tekrar basmak sayfayı başa alır. Yalnız oturum içinde tutulur. */
 const PG={}, pgKey=()=>tab+(tab==='daha'?':'+(sel.dh||''):'');
 function pgKaydet(){PG[pgKey()]={y:window.scrollY,q:sel.q||'',mk:sel.mk,det:[...M.querySelectorAll('details')].map(d=>d.open)}}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+/* v165: soldan açılan sayfa menüsü */
+const NVK=b=>b.dataset.t+(b.dataset.s?':'+b.dataset.s:'');
+function navAc(ac){$('#nv').classList.toggle('ac',ac);$('#dro').classList.toggle('ac',ac);document.body.classList.toggle('nvac',ac);
+  if(ac){const on=document.querySelector('nav#nv button.on'); if(on){const d=on.closest('details'); if(d)d.open=true; on.scrollIntoView({block:'nearest'})}}}
+function navGuncelle(){
+  const on=document.querySelector('nav#nv button.on'); if(on)$('#mnuad').textContent=on.textContent.replace(/^\S+?(?=[A-ZÇĞİÖŞÜa-zçğıöşü])/,'').trim()||'Sayfa';
+  $('#mnu').classList.toggle('al',!!($('#navgun')&&$('#navgun').classList.contains('al')));
+  let son=[]; try{son=JSON.parse(LS.get('nvson')||'[]')}catch(e){}
+  const B=[...document.querySelectorAll('nav#nv .nvg button')], cur=on?NVK(on):'';
+  $('#nvson').innerHTML=son.filter(k=>k!==cur).slice(0,3).map(k=>{const b=B.find(x=>NVK(x)===k);return b?`<button class="chip" data-nvg="${esc(k)}">↺ ${esc(b.textContent.replace(/^\S+?(?=[A-ZÇĞİÖŞÜa-zçğıöşü])/,'').trim())}</button>`:''}).join('');
+  $('#nvson').querySelectorAll('[data-nvg]').forEach(x=>x.onclick=()=>{const b=B.find(y=>NVK(y)===x.dataset.nvg); if(b)b.click()});
+}
+$('#mnu').onclick=()=>navAc(true); $('#dro').onclick=()=>navAc(false); $('#nvx').onclick=()=>navAc(false);
+(function(){let kap={}; try{kap=JSON.parse(LS.get('nvkap')||'{}')}catch(e){}
+  document.querySelectorAll('nav#nv details.nvg').forEach(d=>{if(kap[d.dataset.g])d.open=false; d.addEventListener('toggle',()=>{kap[d.dataset.g]=!d.open; LS.set('nvkap',JSON.stringify(kap))})})})();
+{let x0=null; const n=$('#nv'); n.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true}); n.addEventListener('touchend',e=>{if(x0!=null&&x0-e.changedTouches[0].clientX>70)navAc(false); x0=null},{passive:true})}
+document.querySelectorAll('nav#nv .nvg button').forEach(b=>b.onclick=()=>{
+  navAc(false);
+  {let son=[]; try{son=JSON.parse(LS.get('nvson')||'[]')}catch(e){} son=[NVK(b)].concat(son.filter(k=>k!==NVK(b))).slice(0,4); LS.set('nvson',JSON.stringify(son))}
   const eski=pgKey(); pgKaydet();
   tab=b.dataset.t;LS.set('tab',tab);if(tab==='daha'){sel.dh=b.dataset.s||'';sel.dhfrom='';sel.dhnav=!!b.dataset.s}
   const p=pgKey()!==eski?PG[pgKey()]:null;
