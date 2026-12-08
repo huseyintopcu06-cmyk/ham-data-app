@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="165">
+<meta name="surum" content="166">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -304,7 +304,7 @@ body.nvac{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v165</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ <span id="mnuad">Özet</span></button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v166</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -3370,7 +3370,7 @@ const NVK=b=>b.dataset.t+(b.dataset.s?':'+b.dataset.s:'');
 function navAc(ac){$('#nv').classList.toggle('ac',ac);$('#dro').classList.toggle('ac',ac);document.body.classList.toggle('nvac',ac);
   if(ac){const on=document.querySelector('nav#nv button.on'); if(on){const d=on.closest('details'); if(d)d.open=true; on.scrollIntoView({block:'nearest'})}}}
 function navGuncelle(){
-  const on=document.querySelector('nav#nv button.on'); if(on)$('#mnuad').textContent=on.textContent.replace(/^\S+?(?=[A-ZÇĞİÖŞÜa-zçğıöşü])/,'').trim()||'Sayfa';
+  const on=document.querySelector('nav#nv button.on');
   $('#mnu').classList.toggle('al',!!($('#navgun')&&$('#navgun').classList.contains('al')));
   let son=[]; try{son=JSON.parse(LS.get('nvson')||'[]')}catch(e){}
   const B=[...document.querySelectorAll('nav#nv .nvg button')], cur=on?NVK(on):'';
