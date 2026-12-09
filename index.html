@@ -3202,6 +3202,39 @@ function panoCizgi(a,renk){
   const mx=Math.max(...a,1), W=140, H=24, pt=a.map((v,i)=>`${(i/(a.length-1)*W).toFixed(1)},${(H-2-Math.max(v,0)/mx*(H-4)).toFixed(1)}`).join(' ');
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:24px;display:block" aria-hidden="true"><polyline points="${pt}" fill="none" stroke="${renk}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
+/* Pano · Katılım (v170): her departmanda bölgenin fiziksel TR payı (İHS = bölge adedi ÷ fiziksel TR adedi, ONLINE hariç).
+   Kaynak Özet tabloları: GERÇEKLEŞEN (bu ay), OCAK–… ORTALAMASI (yıl ort. payı), önceki rapor (son rapora göre fark).
+   Bölge seçiliyse halkalar (pay, sıra, yıl ortalamasına ve son rapora göre fark); Key Account'ta her departman için 5 bölgenin payı tek çubukta. */
+const KTD=[['MDA','MDA','MDA'],['Ankastre','Ankastre','Ankastre'],['VC','VC Toplam Satış Adeti','VC'],['MUM','MUM Satış Adeti','FOOD'],['KEA','FOOD Diğer Satış Adeti',''],['FAEM','FAEM','FAEM'],['Hava','Hava Temizleyici Satış Adeti','Hava Temizleyici']];
+const KRENK=['#534AB7','#1D9E75','#D85A30','#378ADD','#BA7517'];
+function katPay(DD,on){
+  const t=(DD&&DD.ozet||[]).find(x=>on?/^GERÇEKLEŞEN/.test(x.baslik):/ORTALAMASI/.test(x.baslik)); if(!t)return null;
+  const h=t.kolonlar, R=t.satirlar, o={};
+  KTD.forEach(([ad,kol])=>{const j=h.indexOf(kol); if(j<0)return; const rr=ORD.map(b=>R.find(r=>r[1]===b)), tr=rr.reduce((a,r)=>a+N(r&&r[j]),0);
+    o[ad]={}; ORD.forEach((b,x)=>o[ad][b]=tr?N(rr[x]&&rr[x][j])/tr:0)});
+  return o;
+}
+function panoKatilim(rg){
+  const K=katPay(D,1); if(!K)return '';
+  const Y=katPay(D,0), P0=P?katPay(P,1):null, yz=v=>'%'+(Math.round(v*1000)/10).toString().replace('.',',');
+  const fk=(a,b)=>{if(b==null)return '–'; const d=Math.round((a-b)*1000)/10; return d===0?'<span style="color:var(--mut)">=</span>':`<span style="color:${d>0?'var(--ok)':'var(--bad)'};font-weight:700">${d>0?'▲':'▼'}${Math.abs(d).toString().replace('.',',')}</span>`};
+  const D7=KTD.filter(([ad])=>K[ad]);
+  let s=`<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><b>Katılım${rg?' · '+esc(tc(rg)):''}</b><span class="note" style="margin:0">bölge ÷ fiziksel TR</span></div>`;
+  if(rg){
+    s+='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;text-align:center">'+D7.map(([ad,,kk],i)=>{
+      const o=K[ad], v=o[rg], sira=ORD.slice().sort((a,b)=>o[b]-o[a]).indexOf(rg)+1, C=2*Math.PI*30, yv=Y&&Y[ad]?Y[ad][rg]:null, pv=P0&&P0[ad]?P0[ad][rg]:null, col=sira===1?'#1D9E75':sira<=2?'#378ADD':sira<=3?'#BA7517':'#D85A30';
+      return `<div ${kk?`data-pgo="kat:${esc(kk)}" style="cursor:pointer"`:''}><svg viewBox="0 0 80 80" style="width:100%;max-width:84px" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="40" cy="40" r="30" fill="none" stroke="${col}" stroke-width="10" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-Math.min(v,1))).toFixed(1)}" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" style="font-size:15px;font-weight:800;fill:var(--ink)">${yz(v)}</text></svg>
+        <div style="font-weight:800;font-size:13px">${esc(ad)}</div><div style="font-size:11px;color:var(--mut)">${sira}. / ${ORD.length}</div>
+        <div style="font-size:11px">yıl ${yv!=null?fk(v,yv):'–'}</div>${pv!=null?`<div style="font-size:10.5px;color:var(--mut)">rapor ${fk(v,pv)}</div>`:''}</div>`}).join('')+'</div>';
+    s+='<div class="note" style="margin:8px 0 0">Halka rengi bölge sırası (yeşil 1., mavi 2., sarı 3., kırmızı 4–5.) · yıl = Ocak–geçen ay ortalama payına göre puan farkı · rapor = son rapora göre · dokun: mağaza sıralaması</div>';
+  }else{
+    s+=D7.map(([ad,,kk])=>{const o=K[ad], B=ORD.slice().sort((a,b)=>o[b]-o[a]);
+      return `<div ${kk?`data-pgo="kat:${esc(kk)}" style="cursor:pointer;margin:0 0 9px"`:'style="margin:0 0 9px"'}><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><b>${esc(ad)}</b><span style="color:var(--mut)">1. ${esc(tc(B[0]))} ${yz(o[B[0]])}</span></div>
+        <div style="display:flex;height:20px;border-radius:7px;overflow:hidden">${ORD.map((b,j)=>`<div style="width:${(o[b]*100).toFixed(2)}%;background:${KRENK[j]};color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap${b===GAB?';box-shadow:inset 0 0 0 2px #ffd43b':''}">${o[b]>=.09?yz(o[b]):''}</div>`).join('')}</div></div>`}).join('');
+    s+='<div style="display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--mut)">'+ORD.map((b,j)=>`<span><span style="color:${KRENK[j]}">■</span> ${esc(tc(b))}</span>`).join('')+'</div>';
+  }
+  return s+'</div>';
+}
 function vPano(){
   const rg=BLG||'', ad=rg?tc(rg):'Türkiye', hk=PDEP.includes(sel.pk)?sel.pk:'MDA';
   const mm=String(D.donem||'').match(/(\S+)\s+(\d{4})/), ayn=mm?AYNO[mm[1].toLocaleLowerCase('tr')]:0, yil=mm?+mm[2]:0;
@@ -3221,6 +3254,7 @@ ${H.d!=null?`<div style="font-size:12px;color:var(--mut)">son rapordan bu yana $
     const son=x.seri.length>1?x.seri[x.seri.length-1]:null, ort=x.seri.length?x.seri.reduce((a,b)=>a+b,0)/x.seri.length:0;
     const renk=son==null?'var(--ga-line)':son>=ort?'#1D9E75':'#E24B4A', on=x.k===hk;
     return `<div class="card" data-k="pk" data-v="${esc(x.k)}" style="margin:0;padding:10px 12px;cursor:pointer;${on?'outline:2px solid var(--ga-line);outline-offset:-2px':''}"><div style="display:flex;justify-content:space-between;gap:4px;font-size:12px;color:var(--mut)"><span style="font-weight:700">${esc(PKIS[x.k]||x.k)}</span><span>${rg?'İHS '+yz(x.ihs):'tah. '+nf(x.fc)}</span></div><div style="font-size:21px;font-weight:800">${nf(x.g)}${x.d!=null&&x.d>0?` <span style="font-size:11.5px;color:var(--ok);font-weight:700">+${nf(x.d)}</span>`:''}</div>${panoCizgi(x.seri,renk)}<div style="font-size:11px;color:var(--mut)">${rg?'tahmin '+nf(x.fc)+' · ':''}geçen ay ${nf(x.ay)}</div></div>`}).join('')+'</div>';
+  s+=panoKatilim(rg);
   if(!(D.hedef&&D.hedef.m))s+=`<div class="card" style="padding:10px 12px" data-pgo="dh:bugun"><b>Hedef durumu</b><div class="note" style="margin:2px 0 0">Bu ayın Hedef Kontrol dosyası henüz gelmedi; gelince burada Tuttu / Tempoda / Kritik / Tutmayacak çubuğu çıkar · Bugün ›</div></div>`;
   else{
     HAMZ=true; let L=[]; try{L=hedefHepsi(rg)}catch(e){} 
