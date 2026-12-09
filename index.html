@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="169">
+<meta name="surum" content="170">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -304,7 +304,7 @@ body.nvac{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v169</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v170</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -468,7 +468,7 @@ function table(t,opts){
 }
 /* Bölgem: başlıktaki seçim. Seçiliyse sayfalardaki bölge filtreleri o bölgeye kilitlenir ve bölge düğmeleri gizlenir (Kategori sıralaması hariç: orada varsayılan olur, kıyas için değiştirilebilir). Boş = Key Account, her şey. */
 let BLG=LS.get('bolgem')||'';
-const BKEYS=['hkrg','izrg','stg','dkg','bgrg','bd','mrg','urg','brg2','hrg','grg','prg','irg','harg','sarg'];
+const BKEYS=['hvrg','hkrg','izrg','stg','dkg','bgrg','bd','mrg','urg','brg2','hrg','grg','prg','irg','harg','sarg'];
 function chips(items,cur,key,wrap){
   if(BLG&&BKEYS.includes(key))return '';
   return '<div class="chips'+(wrap?' wrap':'')+'">'+items.map(([id,label])=>`<button class="chip ${id===cur?'on':''}" data-k="${key}" data-v="${esc(id)}">${esc(label)}</button>`).join('')+'</div>';
@@ -2233,6 +2233,7 @@ function vBugun(){
   // iki düğme: Acil müdahale (kırmızı/sarı + stok sorunları) · Kontrol (yapanlar: tuttu / tempoda)
   let s=`<div class="chips">`+[['acil','Acil müdahale',zor.length+V.biten.length+V.yet.length],['kontrol','Kontrol · yapanlar',yes.length]].map(([id,l,n])=>`<button class="chip ${id===bk?'on':''}" data-k="bsk" data-v="${id}" style="flex:1;text-align:center">${l} · ${n}</button>`).join('')+`</div>`;
   s+=bolgeChips('bgrg',rg)+`<div class="row" style="margin:0 0 8px;gap:8px"><span class="note" style="margin:0">Bugün · ${esc(ad)} · ${esc(veriTarihi(D.donem)||'')}</span><button class="chip rs" id="knb" data-rg="${esc(rg)}">⇪ Bölge karnesi</button></div>`;
+  if(bk==='acil')s+=bugunHavuz(rg);
   {const H=HD(); if(H&&H.hamv)s+=`<div class="note" style="margin:0 0 8px;padding:7px 10px;border-radius:10px;background:rgba(92,107,192,.12)"><b>Ham data 1–${H.gun} ${AYAD[H.ay-1]} · anlık durum.</b> Hedef kartları, tempo ve kazanç ham data satışına göre; MDA ciro ve kazanç tutarları tahmini. Nihai sonuç: <b>Hedef Ajans</b> (ajans dosyası 1–${H.ajgun} ${AYAD[H.ay-1]}).</div>`}
   // hedef kalemlerini Kampanya 1 / 2 / Hava ve Hedef Kontrol sayfa adı + kategori başlıklarıyla grupla
   const SIRA=['MDA','MDA (çift promo)','MDA + Süpürge','Süpürge + KEA','Süpürge + KEA (çift promo)','Süpürge + FAEM','KEA','FAEM + KEA','Hava Temizleme'], DS=['MDA','VC','FOOD','FAEM','Hava'];
@@ -2882,11 +2883,59 @@ function hedefAyChips(){   // en üstte yıl · ay seçimi: güncel ay + arşivl
   if(ays.length<2)return `<div class="note" style="margin:0 0 6px;font-weight:700">${ays[0]?lab(ays[0]):''}</div>`;
   return chips(ays.map(a=>[a===cur?'':a,lab(a)]),sel.hay||'','hay',true);
 }
+/* ===== HAVUZ KAMPANYALARI (Aralık 2026'dan): havuz toplamı hedefi geçmeli + mağaza kendi minimumunu satmalı; bonus sabit ===== */
+const _hvc=`<style>.amb{color:#e8590c}</style>`;
+function havuzBolge(kod){const m=magList().map.get(kod), um=(D.urunler&&D.urunler.m||{})[kod]; return m?m.bolge:um?um[1]:''}
+function havuzAd(kod,ad){const m=magList().map.get(kod); return m?m.ad:tc(String(ad||kod).replace(/^T\d{3,}\s*-?\s*/,''))}
+function havuzDurum(g,t,h){return g>=h?['tuttu','Tuttu','pos']:t>=h?['tempo','Tempoda','pos']:t>=h*.85?['sinir','Sınırda','amb']:['geri','Tutmayacak','neg']}
+function havuzMinD(x){return x.g>=x.min?['ok','Min. tuttu ✓','pos']:x.t>=x.min?['tempo','Tempoda','pos']:['geri',`${x.min-x.g} eksik`,'neg']}
+function havuzBar(g,t,h,pace){const sc=Math.max(h,t,g)*1.08, p=v=>Math.min(100,v/sc*100);
+  return `<div style="position:relative;height:14px;border-radius:7px;background:rgba(127,127,127,.18);margin:8px 0 4px">
+    <i style="position:absolute;left:0;top:0;bottom:0;width:${p(g)}%;border-radius:7px;background:${g>=h?'var(--pos,#2b8a3e)':'#5c6bc0'}"></i>
+    <i style="position:absolute;left:${p(h*pace)}%;top:-3px;bottom:-3px;border-left:2px dashed var(--mut,#888)"></i>
+    <i style="position:absolute;left:${p(h)}%;top:-5px;bottom:-5px;border-left:3px solid #e03131"></i>
+    <i style="position:absolute;left:calc(${p(t)}% - 6px);top:-9px;color:#e8590c;font-size:13px;font-style:normal;line-height:1">▼</i></div>`}
+function havuzKart(P,H,rg,acik){
+  const pace=H.kg/H.kt, d=havuzDurum(P.g,P.t,P.hedef);
+  const ML=P.m.map(x=>Object.assign({},x,{bolge:havuzBolge(x.kod),ad2:havuzAd(x.kod,x.ad),md:havuzMinD(x)}));
+  const L=ML.filter(x=>!rg||x.bolge===rg).sort((a,b)=>(a.g/a.min)-(b.g/b.min)||a.g-b.g);
+  const cnt=k=>L.filter(x=>x.md[0]===k).length;
+  const bon=x=>P.g>=P.hedef&&x.g>=x.min?`<b class="pos">${nf(x.bonus)} TL</b>`:P.t>=P.hedef&&x.t>=x.min?`<span class="or">olası ${nf(x.bonus)}</span>`:`<span style="color:var(--mut)">${nf(x.bonus)}</span>`;
+  const row=x=>`<div class="urow ${x.bolge===GAB?'gar':''}" style="grid-template-columns:1fr auto auto;align-items:center"><span><b>${esc(x.ad2)}</b>${x.cift?' <small>çift</small>':''}${x.sari?' <small>sarı</small>':''}<br><span class="note" style="margin:0">${esc(x.kod)} · min ${x.min} · ${bon(x)}</span></span><span style="text-align:right">${nf(x.g)} <span class="or">→ ${nf(x.t)}</span></span><span class="${x.md[2]}" style="text-align:right;min-width:78px;font-weight:700">${x.md[1]}</span></div>`;
+  return `<div class="card dep" style="padding:12px">
+    <div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start"><span><b style="font-size:16px">${esc(P.ad)}</b><br><span class="note" style="margin:0">${esc(P.kapsam)} · ${P.n} mağazalık havuz</span></span><b class="${d[2]}" style="white-space:nowrap">${d[1]}</b></div>
+    <div class="g4" style="margin-top:8px"><div><small>Havuz hedefi</small><b>${nf(P.hedef)}</b></div><div><small>Gerçekleşen</small><b>${nf(P.g)}</b><small style="text-transform:none;min-height:0">%${Math.round(P.g/P.hedef*100)}</small></div><div><small>${H.bit} ${AYAD[+H.ay.slice(5)-1]} tahmini</small><b class="or">${nf(P.t)}</b><small style="text-transform:none;min-height:0">%${Math.round(P.t/P.hedef*100)}</small></div><div><small>Kalan · günlük</small><b>${nf(Math.max(0,P.hedef-P.g))}</b><small style="text-transform:none;min-height:0">${H.bit-H.son>0&&P.g<P.hedef?nf((P.hedef-P.g)/(H.bit-H.son))+'/gün':'–'}</small></div></div>
+    ${havuzBar(P.g,P.t,P.hedef,pace)}
+    <details ${acik?'open':''}><summary style="cursor:pointer;padding:6px 0;font-weight:600;display:block">${rg?tc(rg)+' mağazaları':'Mağazalar'} · ${L.length}<div style="font-weight:500;font-size:13px;margin-top:2px">min. tuttu ${cnt('ok')} · tempoda ${cnt('tempo')} · <b style="color:#e03131;display:inline">geride ${cnt('geri')}</b></div></summary>${L.map(row).join('')||'<div class="note">Bu bölgede bu havuzda mağaza yok.</div>'}</details></div>`;
+}
+function havuzBaslik(H){const ay=AYAD[+H.ay.slice(5)-1];
+  return `<div class="note" style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(92,107,192,.12)"><b>${H.bas}–${H.bit} ${ay} havuz kampanyaları</b>${H.kapandi?' · <b>kampanya kapandı</b>':''} · satış: ham data 1–${H.son} ${ay} · kampanya ilerlemesi %${Math.round(H.kg/H.kt*100)} (gün katsayılı)<br>Her kampanyada iki şart: <b>havuz</b> (listedeki tüm mağazaların toplamı hedefi geçmeli) ve <b>mağaza minimumu</b>. İkisi birden tutarsa sabit bonus; kademe ve adet başı prim yok. Çift promotör tutarları mağaza toplamıdır.</div>`}
+function havuzNot(H){return `<div class="note">Çubuk: dolu = gerçekleşen, kesik çizgi = bugün olması gereken, kırmızı çizgi = havuz hedefi, turuncu ok = ${H.bit} ${AYAD[+H.ay.slice(5)-1]} tahmini. Tahmin = şu anki tempo × kalan günlerin gün katsayısı (Pzt–Per 1,0 · Cuma 1,2 · Cmt 1,7 · Paz 2,1); tahmin gerçekleşenin altına inmez. Durum: Tuttu · Tempoda (tahmin hedefi geçiyor) · Sınırda (%85–99) · Tutmayacak. Mağaza satırında yeşil tutar = şu an hak edildi, "olası" = tahminler tutarsa. Gıda hazırlama + sıcak içecek: Bosch KITCHEN SDA + COFFEE (kapsam teyit bekliyor). Supervisor havuzu (${H.spv?nf(H.spv.hedef)+' adet · '+nf(H.spv.bonus)+' TL':''}): dosyada hangi ürünlerin sayılacağı yazmadığı için gösterilmiyor. Kaynak: ${esc(H.kaynak)} · hedefler: ${esc(H.ajans)}</div>`}
+function vHavuz(){
+  const H=D.havuz, rg=BLG||sel.hvrg||'';
+  let s=_hvc+havuzBaslik(H)+bolgeChips('hvrg',rg);
+  const top=H.h.map(P=>havuzDurum(P.g,P.t,P.hedef)[0]);
+  s+=`<div class="card dep"><div class="g4"><div><small>Kampanya</small><b>${H.h.length}</b></div><div><small>Tuttu</small><b class="pos">${top.filter(x=>x==='tuttu').length}</b></div><div><small>Tempoda</small><b class="pos">${top.filter(x=>x==='tempo').length}</b></div><div><small>Riskli</small><b class="neg">${top.filter(x=>x==='sinir'||x==='geri').length}</b></div></div></div>`;
+  s+=H.h.map(P=>havuzKart(P,H,rg,!!rg)).join('');
+  return s+havuzNot(H);
+}
+function bugunHavuz(rg){   // Bugün: tutmayacak / sınırda havuzlar + bölgede minimumun gerisinde kalan mağazalar
+  const H=D.havuz; if(!H||H.kapandi)return '';
+  const risk=H.h.filter(P=>P.t<P.hedef&&P.g<P.hedef), iyi=H.h.length-risk.length;
+  const geri=[]; H.h.forEach(P=>P.m.forEach(x=>{if(x.t<x.min&&(!rg||havuzBolge(x.kod)===rg))geri.push({P,x})}));
+  geri.sort((a,b)=>(a.x.g/a.x.min)-(b.x.g/b.x.min));
+  let s=_hvc+`<h2 style="margin:4px 0 4px">${H.bas}–${H.bit} ${AYAD[+H.ay.slice(5)-1]} havuz · ${risk.length} riskli, ${iyi} yolunda</h2><div class="card dep" style="padding:4px 12px">`;
+  s+=H.h.map(P=>{const d=havuzDurum(P.g,P.t,P.hedef);return `<div class="urow" style="grid-template-columns:1fr auto auto;align-items:center"><span><b>${esc(P.ad)}</b><br><span class="note" style="margin:0">${nf(P.g)} / ${nf(P.hedef)} · tahmin ${nf(P.t)} (%${Math.round(P.t/P.hedef*100)})</span></span><span class="or" style="text-align:right">%${Math.round(P.g/P.hedef*100)}</span><b class="${d[2]}" style="text-align:right;min-width:80px">${d[1]}</b></div>`}).join('');
+  s+=`<button class="chip" data-k="dh" data-v="hedef" style="margin:6px 0">Havuz ayrıntısı ›</button></div>`;
+  if(geri.length)s+=`<details class="card" ${rg?'open':''}><summary style="padding:10px 12px;font-weight:600;cursor:pointer">Mağaza minimumunun gerisinde · ${geri.length}</summary><div style="padding:0 12px 8px">`+geri.map(({P,x})=>`<div class="urow ${havuzBolge(x.kod)===GAB?'gar':''}" style="grid-template-columns:1fr auto;align-items:center"><span><b>${esc(havuzAd(x.kod,x.ad))}</b><br><span class="note" style="margin:0">${esc(P.ad)} · min ${x.min}</span></span><span style="text-align:right">${nf(x.g)} <span class="or">→ ${nf(x.t)}</span><br><b class="neg">${x.min-x.g} eksik</b></span></div>`).join('')+'</div></details>';
+  return s;
+}
 function vHedef(){
   const AYC=hedefAyChips();
   if(sel.hay&&!(sel.hay in HARS)){hedefAyYukle(sel.hay);return AYC+'<div class="msg">Geçmiş ay yükleniyor…</div>'}
   if(sel.hay&&!HARS[sel.hay])return AYC+'<div class="msg">Bu ayın hedef verisi alınamadı.</div>';
-  const H=HD(); if(!H||!H.m)return AYC+'<div class="msg">Bu ay için Hedef Kontrol dosyası henüz gelmedi.<br>Dosya geldiğinde hedefler burada görünecek.</div>';
+  if(!sel.hay&&D.havuz&&D.havuz.h&&sel.hvm!=='eski')return AYC+(D.hedef&&D.hedef.m?chips([['havuz','Havuz kampanyaları'],['eski','Hedef Kontrol']],'havuz','hvm'):'')+vHavuz();
+  const H=HD(); if(!H||!H.m)return AYC+(D.havuz&&D.havuz.h?chips([['havuz','Havuz kampanyaları'],['eski','Hedef Kontrol']],'eski','hvm'):'')+'<div class="msg">Bu ay için Hedef Kontrol dosyası henüz gelmedi.<br>Dosya geldiğinde hedefler burada görünecek.</div>';
   const ek=k=>H.endeks&&H.endeks[k]!=null?String(H.endeks[k]).replace('.',','):'–';
   const G=hedefGun(), tur=(sel.ht==='tumu'||HTUR.some(x=>x[0]===sel.ht))?sel.ht:'ciro', tumu=tur==='tumu', rg=sel.hrg||'', q=fold(sel.q), sr=sel.hs==='geri'?'geri':'iyi';
   const ML=magList().map, UM=(D.urunler&&D.urunler.m)||{}, all=[];
