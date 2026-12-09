@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="171">
+<meta name="surum" content="172">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -304,7 +304,7 @@ body.nvac{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v171</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v172</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -1514,6 +1514,25 @@ function yilAyChips(aylar,ky,ka){   // aylar: ['YYYY-MM'] → yıl (en yeni) ve 
   const y=yl.includes(sel[ky])?sel[ky]:yl[0], ay=aylar.filter(a=>a.startsWith(y)).sort();
   return {y,ay,html:(yl.length>1?chips(yl.map(x=>[x,x]),y,ky):`<div class="note" style="margin:0 0 6px;font-weight:700">${y}</div>`)};
 }
+/* Hedef Arşiv · SPV hakedişi (v172): kapanmış ayın Supervisor sayfası (H.spv): tek ortak ciro hedefi, gerçekleşen, oran,
+   SPV başına hakediş (hedef bonusu + koş-kazan kademesi, brüt) ve bölgelerin gerçekleşen cirosu. Hedef sayfasındaki hedefSpv'nin kapanış hali. */
+const spvMn=v=>(Math.round(v/1e5)/10).toString().replace('.',',')+' Mn';
+function harsivSpv(H){
+  const V=H&&H.spv; if(!V||!V.h)return '';
+  const g=N(V.g), o=g/V.h, kd=(V.kademe||[]).reduce((a,[e,b])=>o>=e?b:a,0), bn=(o>=1?N(V.bonus):0)+kd;
+  const sonK=(V.kademe||[]).find(([e])=>o<e);
+  const ML=magList().map, UM=(D.urunler&&D.urunler.m)||{}, bol={};
+  Object.entries(V.mc||{}).forEach(([k,v])=>{const m=ML.get(k), um=UM[k], b=m?m.bolge:um?um[1]:''; const B=b&&b!=='ONLINE'?b:'Diğer'; bol[B]=(bol[B]||0)+N(v)});
+  const top=Object.values(bol).reduce((a,v)=>a+v,0)||1, sira=Object.entries(bol).sort((a,b)=>b[1]-a[1]), w=v=>Math.max(0,Math.min(v,2.2))/2.2*100;
+  const ok=sel.haspv!==0;
+  let s=`<div class="card dep" style="padding:12px 14px"><div class="row" id="haspv" style="cursor:pointer"><b>◎ SPV hakedişi · ${ayEt(H.yil+'-'+String(H.ay).padStart(2,'0'))}</b><span>${o>=1?'<span class="tag t-grn" style="margin:0">Tuttu ✓</span>':'<span class="tag t-red" style="margin:0">Tutmadı</span>'} ${ok?'▴':'▾'}</span></div>`;
+  s+=`<div class="g4" style="margin-top:8px"><div><small>Hedef</small><b>${spvMn(V.h)}</b><small style="text-transform:none;min-height:0">TL</small></div><div><small>Gerçekleşen</small><b>${spvMn(g)}</b><small style="text-transform:none;min-height:0">TL</small></div><div><small>Gerçekleşme</small><b class="${o>=1?'pos':'neg'}">%${Math.round(o*100)}</b></div><div><small>SPV başına</small><b class="or">${nf(bn)}</b><small style="text-transform:none;min-height:0">TL brüt</small></div></div>`;
+  s+=`<div class="hb" style="margin-top:8px"><i class="${o>=1?'':o>=.85?'sinir':'geride'}" style="width:${w(o)}%"></i><u style="left:${w(1)}%"></u>${(V.kademe||[]).map(([e])=>`<u style="left:${w(e)}%;opacity:.45"></u>`).join('')}</div>`;
+  s+=`<div class="note" style="margin:6px 0 0">Hakediş = hedef bonusu ${o>=1?nf(V.bonus):'0'} TL${(V.kademe||[]).length?` + koş-kazan ${nf(kd)} TL (${V.kademe.map(([e,b])=>`%${Math.round(e*100)} → ${nf(b)}`).join(' · ')})`:''}${sonK?` · sonraki kademe %${Math.round(sonK[0]*100)} için ${para(sonK[0]*V.h-g)} TL eksikti`:''}</div>`;
+  if(ok)s+='<div class="note" style="margin:10px 0 4px;text-transform:uppercase;letter-spacing:.03em">Bölgelerin gerçekleşen cirosu</div>'+sira.map(([b,v])=>`<div class="urow ${b===GAB?'gar':''}" style="grid-template-columns:1fr auto auto"><span><b>${esc(tc(b))}</b></span><span style="text-align:right">${para(v)} TL</span><span style="text-align:right;min-width:52px"><b>%${(Math.round(v/top*1000)/10).toString().replace('.',',')}</b></span></div>`).join('')+
+    '<div class="note" style="margin:6px 0 0">Tek ortak SPV hedefi: Türkiye fiziksel mağazalar, tüm departmanlar (online hariç). Hakediş her SPV için aynı; bölgeye ayrı hedef yok. Kaynak: ayın son Hedef Kontrol dosyası, Supervisor sayfası.</div>';
+  return s+'</div>';
+}
 function vHArs(){
   const cur=raporAyi(), aylar=(D.hedef_aylar||[]).filter(a=>!cur||a<cur);
   if(!aylar.length)return '<div class="msg">Henüz kapanmış ay yok.<br>Ay bittiğinde o ayın son Hedef Kontrol dosyası burada görünür.</div>';
@@ -1532,6 +1551,7 @@ function vHArs(){
   const T=X=>{const Hh=X.filter(r=>r.h);return {n:Hh.length,tut:Hh.filter(r=>r.ok).length,h:Hh.reduce((a,r)=>a+r.h,0),g:Hh.reduce((a,r)=>a+r.g,0),kz:X.reduce((a,r)=>a+r.kz,0)+[...new Map(X.filter(r=>r.bnd!=null).map(r=>[r.key,r.bnd])).values()].reduce((a,v)=>a+v,0)}};
   const t=T(L), gunN=H.gun>=H.aygun?`1–${H.aygun} ${AYAD[H.ay-1]} (tam ay)`:`1–${H.gun} ${AYAD[H.ay-1]} verisi`;
   s+=`<div class="row" style="margin:0 0 8px;gap:8px"><span class="note" style="margin:0"><b>${ayEt(ay)} · kapanış</b> · ${gunN}</span>${XLB}</div>`;
+  s+=harsivSpv(H);
   s+=chips([['tumu','Tümü']].concat(turler),tur,'hat',true)+chips([['','Tümü']].concat(ORD.map(x=>[x,tc(x)])),rg,'harg',true);
   if(!L.length)return s+'<div class="msg">Bu seçimde hedef yok.</div>';
   const yz=v=>'%'+Math.round(v*100);
@@ -3602,6 +3622,7 @@ function render(keep){
   const q=$('#q'); if(q)q.oninput=()=>{sel.q=q.value;yaz(q)};
   const go=(t,fn)=>{pgKaydet();tab=t;LS.set('tab',t);if(fn)fn();render();window.scrollTo(0,0)};
   M.querySelectorAll('[data-mk]').forEach(el=>el.onclick=e=>{e.stopPropagation();const k=el.dataset.mk; if(k===ANKK){toast('Ankara mağazaları MDA/Ankastre stoğunu ortak depodan kullanır');return} go('mag',()=>{sel.mk=k})});
+  {const b=M.querySelector('#haspv'); if(b)b.onclick=()=>{sel.haspv=sel.haspv===0?1:0;render()}}
   M.querySelectorAll('[data-hkm]').forEach(el=>el.onclick=()=>{sel.hkm=sel.hkm===el.dataset.hkm?'':el.dataset.hkm;render()});
   M.querySelectorAll('[data-hkp]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();hkPaylas(el.dataset.hkp)});
   M.querySelectorAll('[data-pgo]').forEach(el=>el.onclick=e=>{e.stopPropagation(); const [t,v]=el.dataset.pgo.split(':');
