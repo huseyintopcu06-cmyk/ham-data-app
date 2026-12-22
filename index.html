@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="173">
+<meta name="surum" content="174">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -304,7 +304,7 @@ body.nvac{overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v173</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v174</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -3088,6 +3088,7 @@ async function personelPdf(){
 /* ---- Hakediş (v169): oyun planı hakedişleri, VC ve FAEM, ay ay mağaza bazında (D.hakedis ← veri/hakedis kümülatif dosya).
    Yalnız takip: hesaplama merkezde. Sayfa (daha:hk) + mağaza sayfasında kart; mağaza ya da liste için PNG / PDF paylaşımı. ---- */
 const HKC={vc:'#2E75B6',faem:'#843C0C',t:'#595959'}, HKL={vc:'VC',faem:'FAEM',t:'VC + FAEM'};
+const HKNOT={'Aralık':'Aralık yalnız 1–20 Aralık satışlarını kapsar'};   // son ay tam değilse sayfada, kartta ve paylaşılan görselde yazar (v174)
 function hkVeri(){
   const Z=D.hakedis; if(!Z)return null;
   if(Z._c&&Z._c.D===D)return Z._c;
@@ -3117,7 +3118,7 @@ function vHk(){
   if(q)L=L.filter(x=>fold(x.ad+' '+x.kod).includes(q));
   L=L.filter(x=>hkTop(hkSeri(x,k))>0).sort(srt==='son'?((a,b)=>hkSeri(b,k)[son]-hkSeri(a,k)[son]||hkTop(hkSeri(b,k))-hkTop(hkSeri(a,k))):srt==='ad'?((a,b)=>a.ad.localeCompare(b.ad,'tr')):((a,b)=>hkTop(hkSeri(b,k))-hkTop(hkSeri(a,k))));
   const fark=son>0&&ts[son-1]?ts[son]/ts[son-1]-1:null, aktif=T.filter(x=>hkSeri(x,k)[son]>0).length;
-  let s=`<div class="card dep" style="padding:8px 12px"><b>Oyun planı hakedişleri · ${esc(A[0])}–${esc(A[son])} 2026</b><div class="note" style="margin:2px 0 0">Kaynak: ${esc(D.hakedis.dosya)} · yalnız takip, hesaplama merkezde · ciro/hedef bu dosyada yok</div></div>`;
+  let s=`<div class="card dep" style="padding:8px 12px"><b>Oyun planı hakedişleri · ${esc(A[0])}–${esc(A[son])} 2026</b><div class="note" style="margin:2px 0 0">Kaynak: ${esc(D.hakedis.dosya)} · yalnız takip, hesaplama merkezde · ciro/hedef bu dosyada yok${HKNOT[A[son]]?`<br><b>${esc(HKNOT[A[son]])}</b>`:''}</div></div>`;
   s+=`<input type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="q" placeholder="Mağaza ara…" value="${esc(sel.q||'')}">`+bolgeChips('hkrg',rg)+chips([['t','VC + FAEM'],['vc','VC'],['faem','FAEM']],k,'hkk');
   s+=`<div class="card dep"><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em">${esc(HKL[k])} toplam${rg?' · '+tc(rg):' · Türkiye'}</div><b style="font-size:26px">${hkK(hkTop(ts))}</b><span style="color:var(--mut)"> TL</span></div>
     <div style="text-align:right;font-size:12.5px"><div style="color:var(--mut)">${esc(A[son])}</div><b style="font-size:17px">${hkK(ts[son])} TL</b>${fark!=null?`<div style="font-weight:700;color:${fark>=0?'var(--ok)':'var(--bad)'}">${fark>=0?'▲ +':'▼ '}${Math.round(fark*100)}% önceki aya göre</div>`:''}</div></div>
@@ -3147,7 +3148,7 @@ function hkMagKart(kod){
   const A=V.aylar, son=V.n-1;
   return `<details class="card dep"><summary style="display:block;padding:0"><div class="dh2"><b>Hakediş (oyun planı)</b><span>${esc(A[0])}–${esc(A[son])}</span></div>
     <div class="g4" style="grid-template-columns:repeat(3,1fr)"><div><small style="color:${HKC.vc}">VC</small><b>${hkK(hkTop(x.vc))}</b></div><div><small style="color:${HKC.faem}">FAEM</small><b>${hkK(hkTop(x.faem))}</b></div><div><small>${esc(A[son])}</small><b>${hkK(x.t[son])}</b></div></div>
-    ${hkCubuk([[x.vc,HKC.vc],[x.faem,HKC.faem]],A,null,60)}<div class="note" style="margin:4px 0 0;text-align:center">dokun: ay ay tablo · Resim / PDF paylaş ▾</div></summary>${hkDetay(x,V)}</details>`;
+    ${hkCubuk([[x.vc,HKC.vc],[x.faem,HKC.faem]],A,null,60)}<div class="note" style="margin:4px 0 0;text-align:center">${HKNOT[A[son]]?esc(HKNOT[A[son]])+'<br>':''}dokun: ay ay tablo · Resim / PDF paylaş ▾</div></summary>${hkDetay(x,V)}</details>`;
 }
 /* PNG / PDF: mağaza kartı ya da o anki liste (bölge + VC/FAEM seçimi) */
 function hkCanvas(tur,kod){
@@ -3193,6 +3194,7 @@ function hkCanvas(tur,kod){
     L.forEach((z,i)=>sat(z,i,false));
     const top={vc:A.map((_,i)=>L.reduce((t,z)=>t+z.vc[i],0)),faem:A.map((_,i)=>L.reduce((t,z)=>t+z.faem[i],0))}; top.t=top.vc.map((v,i)=>v+top.faem[i]); sat(top,0,true);
   }
+  if(HKNOT[A[son]])T(HKNOT[A[son]],W/2,H-P-58,600,21,'#667085','center');
   T('Tutarlar TL · yalnız takip, hesaplama merkezde · '+(D.olusturma||''),W/2,H-P-30,500,21,'#98a2b3','center');
   return c;
 }
