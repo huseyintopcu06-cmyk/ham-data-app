@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1F3864">
-<meta name="surum" content="175">
+<meta name="surum" content="176">
 <script>try{var t=localStorage.getItem("tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ham Data">
@@ -301,10 +301,15 @@ nav#nv button.al::after{top:50%;right:14px;margin-top:-4px}
 main{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #toast{bottom:calc(22px + env(safe-area-inset-bottom))}
 body.nvac{overflow:hidden}
+.zl{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:0 0 6px}.zh{font-weight:800;font-size:15px;padding:2px 0 6px}
+.zr{border-top:1px solid var(--line);padding:10px 0}.zs{display:flex;align-items:center;gap:8px}.zs b{display:block;font-size:14.5px}.zs small{display:block;font-size:12.5px;color:var(--mut);line-height:1.3}
+.zb{flex:none;width:48px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--mut);font-size:20px;font-weight:800}.zb.ok.on{background:#117a3d;border-color:#117a3d;color:#fff}.zb.ek.on{background:#b42318;border-color:#b42318;color:#fff}
+.zn{margin-top:8px}.zn textarea,#zgen{display:block;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:9px 11px;resize:vertical}
+.zfs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.zft{position:relative;width:76px;height:76px}.zft img{width:76px;height:76px;object-fit:cover;border-radius:12px;background:var(--chip);font-size:10px}.zft button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:0;background:#16202e;color:#fff;font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v175</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
+<header><div class="row"><div><h1 id="ttl">Ham Data</h1><small id="sub">yükleniyor…</small></div><div><small id="surum" title="Uygulama sürümü" style="opacity:.65;margin-right:6px">v176</small><button class="ib" id="rf" title="Veriyi yenile">↻</button> <button class="ib" id="th" title="Tema">◐</button> <button class="ib" id="gn" title="Uygulamayı güncelle (yeni sürümü al)">⬆</button> <button class="ib" id="st" title="Çıkış yap (şifreyi bu cihazdan sil)">Çıkış</button></div></div><div class="row" style="justify-content:space-between;margin-top:6px"><button class="ib" id="mnu" title="Sayfalar menüsü">☰ Menü</button><select id="blg" class="ib" title="Bölge seçimi: yalnız seçilen bölge görünür"></select></div></header>
 <div id="byt" hidden></div>
 <div id="upd" hidden><span>Yeni sürüm var</span><button id="updgo">Yenile</button></div>
 <main id="m"></main>
@@ -338,6 +343,7 @@ body.nvac{overflow:hidden}
 <details class="nvg" data-g="per" open><summary><span>👥</span>Personel</summary>
 <button style="--c:#22B8E6" data-t="daha" data-s="per"><b>☺</b>Personel</button>
 <button style="--c:#0CA678" data-t="daha" data-s="izin"><b>✈</b>Yıllık İzin</button>
+<button style="--c:#1F6FEB" data-t="daha" data-s="ziy"><b>✓</b>Mağaza Ziyareti</button>
 </details>
 <details class="nvg" data-g="rapor" open><summary><span>📑</span>Raporlar</summary>
 <button style="--c:#14B8A6" data-t="daha" data-s="brand"><b>▤</b>BRAND</button>
@@ -468,7 +474,7 @@ function table(t,opts){
 }
 /* Bölgem: başlıktaki seçim. Seçiliyse sayfalardaki bölge filtreleri o bölgeye kilitlenir ve bölge düğmeleri gizlenir (Kategori sıralaması hariç: orada varsayılan olur, kıyas için değiştirilebilir). Boş = Key Account, her şey. */
 let BLG=LS.get('bolgem')||'';
-const BKEYS=['hvrg','hkrg','izrg','stg','dkg','bgrg','bd','mrg','urg','brg2','hrg','grg','prg','irg','harg','sarg'];
+const BKEYS=['hvrg','hkrg','izrg','stg','dkg','bgrg','bd','mrg','urg','brg2','hrg','grg','prg','irg','harg','sarg','zrg'];
 function chips(items,cur,key,wrap){
   if(BLG&&BKEYS.includes(key))return '';
   return '<div class="chips'+(wrap?' wrap':'')+'">'+items.map(([id,label])=>`<button class="chip ${id===cur?'on':''}" data-k="${key}" data-v="${esc(id)}">${esc(label)}</button>`).join('')+'</div>';
@@ -2671,6 +2677,7 @@ function vDaha(){
   if(sub==='sarsiv')return back+vSArs();
   if(sub==='per')return back+vPer();
   if(sub==='izin')return back+vIzin();
+  if(sub==='ziy')return back+vZiy();
   if(sub==='hk')return back+vHk();
   if(sub==='ihtiyac')return back+vIht();
   if(sub==='brand')return back+vBrand();
@@ -2692,7 +2699,8 @@ function vDaha(){
           ['sarsiv','⇅','SIRALAMA ARŞİV','Mağazalar ay ay hangi sırada kapattı: MDA, Ankastre, VC, FOOD, FAEM, Hava · yıl ve ay seçimi'],
           ['per','☺','Personel','Mağaza × departman promotör durumu; mağazaya dokun: çalışanlar, giriş ve son gün · süreli/süresiz'],
           ['hk','◈','Hakediş','Oyun planı hakedişleri ve ayrı stand bedeli (%4): VC ve FAEM, ay ay mağaza bazında · bölge toplamları · mağaza ya da liste PNG / PDF paylaş'],
-          ['izin','✈','Yıllık İzin','Personelin kalan yıllık izin günü: hak edilen, kullanılan, eksi bakiye, yeni hak tarihi · bölge ve mağaza']]
+          ['izin','✈','Yıllık İzin','Personelin kalan yıllık izin günü: hak edilen, kullanılan, eksi bakiye, yeni hak tarihi · bölge ve mağaza'],
+          ['ziy','✓','Mağaza Ziyareti','Ziyarette mağaza ve isim seç, 10 maddeyi işaretle, not ve fotoğraf ekle · yalnız bu telefonda durur']]
     .map(([k,ic,b,t])=>`<div class="card"><div class="sm" data-dh="${k}"><div class="rk">${ic}</div><div class="nm"><b>${b}</b><span style="white-space:normal">${t}</span></div><span class="chev">›</span></div></div>`).join('');
 }
 /* ---- Hedef takibi (aylık Hedef Kontrol dosyası): hedef · gerçekleşen · ay sonu tahmini ---- */
@@ -3369,6 +3377,177 @@ function vIzin(){
   if(yok.length)s+='<div class="card dep" style="border-left:5px solid #f0a500"><b>Personel listesinde bulunamayanlar</b><span class="note" style="margin:0"> · izin dosyasında var, güncel listede yok</span>'+yok.map(satir).join('')+'</div>';
   return s;
 }
+/* ---- Mağaza Ziyareti (v176): ziyarette mağaza + isim seçilir, 10 madde ✓ / ✗ işaretlenir, eksiğe not ve fotoğraf eklenir.
+   Hüseyin'in kararı (02.01.2027): kayıtları yalnız kendisi görür → hiçbir şey sunucuya/depoya gitmez, hepsi bu telefonda:
+   kayıtlar localStorage 'ziyaret', yarım kalanlar 'ziyaret_taslak', fotoğraflar IndexedDB 'ziyaret'. Telefon değişirse: Yedek al / Yedekten yükle. ---- */
+const ZM=[['Görünüm',[['tisort','Bosch beyaz tişört','Üzerinde, temiz ve ütülü'],['isimlik','İsimlik ve genel bakım','İsimlik takılı, görünüm düzenli']]],
+  ['Reyon',[['temizlik','Cihaz ve alan temizliği','Sorumlu olduğu reyonda cihazlar ve çevresi temiz'],['teshir','Teşhir düzeni','Ürünler yerinde, eksiksiz ve çalışır durumda'],['etiket','Fiyat ve ürün etiketleri','Her üründe var, güncel ve doğru']]],
+  ['Stok',[['stok','Stok bilgisi ve takibi','Reyonundaki ürünlerin stok durumunu biliyor'],['eksik','Eksik ürün bildirimi','Biten ve azalan ürünleri zamanında haber vermiş']]],
+  ['Bilgi ve satış',[['urun','Ürün bilgisi','Öne çıkan özellikleri ve farkları anlatabiliyor'],['kampanya','Güncel kampanyalar','Geçerli kampanyaları ve koşullarını biliyor'],['hedef','Hedef durumu','Aylık hedefini ve nerede olduğunu biliyor']]]];
+const ZL=ZM.flatMap(x=>x[1]), ZAD=Object.fromEntries(ZL.map(x=>[x[0],x[1]]));
+const zOku=(k,y)=>{try{const v=JSON.parse(LS.get(k));return v&&typeof v==='object'?v:y}catch(e){return y}};
+const zYaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('Telefon hafızası dolu, kaydedilemedi');return false}};
+let ZK=zOku('ziyaret',[]), ZT=zOku('ziyaret_taslak',{}); if(!Array.isArray(ZK))ZK=[];
+if(!ZT.d)ZT={kod:'',ad:'',d:{}};
+const zBugun=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const zId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const zGun=t=>-gunKalan(t), zGunTxt=g=>g<=0?'bugün':g===1?'dün':g+' gün önce';
+const zPuan=r=>{const v=ZL.map(x=>r.m[x[0]]);const ok=v.filter(x=>x===1).length,ek=v.filter(x=>x===0).length;return {ok,ek,bos:ZL.length-ok-ek,top:ok+ek}};
+const zPuanH=r=>{const p=zPuan(r);return `<span class="pb ${p.ek?'acik':'var'}" style="font-size:15px">${p.ok}/${p.top}</span>`};
+const zSira=(a,b)=>b.t.localeCompare(a.t)||(b.z||0)-(a.z||0);
+const zDolu=d=>!!(Object.keys(d.m).length||Object.values(d.n).some(Boolean)||Object.values(d.f).some(a=>a.length)||d.g);
+function zKisiler(rg){   // en yeni personel listesi: {kod, mag, bolge, ad, bol}
+  const ML=magList().map, g=new Set();
+  return ((D.personel_kisi&&D.personel_kisi.k)||[]).filter(p=>p[2]&&p[0]).map(p=>{const m=ML.get(p[0]);return {kod:p[0],mag:m?m.ad:p[1],bolge:m?m.bolge:'',ad:p[2],bol:p[3]||''}})
+    .filter(p=>(!rg||p.bolge===rg)&&!g.has(p.kod+p.ad)&&g.add(p.kod+p.ad));
+}
+const zRg=()=>BLG||(sel.zrg==null?GAB:sel.zrg);
+const zTas=()=>ZT.kod&&ZT.ad?ZT.d[ZT.kod+'|'+ZT.ad]:null;
+function zSec(kod,ad){   // kişiyi aç: yarım kalan taslak → bugün kaydedilmiş ziyaret → yeni
+  for(const k in ZT.d)if(!zDolu(ZT.d[k]))delete ZT.d[k];
+  ZT.kod=kod; ZT.ad=ad; const k=kod+'|'+ad;
+  if(ad&&!ZT.d[k]){const p=zKisiler('').find(x=>x.kod===kod&&x.ad===ad)||{}, r=ZK.find(x=>x.kod===kod&&x.ad===ad&&x.t===zBugun());
+    ZT.d[k]=r?JSON.parse(JSON.stringify(r)):{t:zBugun(),kod,mag:p.mag||kod,bolge:p.bolge||'',ad,bol:p.bol||'',m:{},n:{},f:{},g:''}}
+  zYaz('ziyaret_taslak',ZT);
+}
+/* fotoğraflar */
+let _zdb=null;
+const zDb=()=>_zdb||(_zdb=new Promise((ok,no)=>{const r=indexedDB.open('ziyaret',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>{_zdb=null;no(r.error)}}));
+async function zFis(mod,fn){const db=await zDb();return new Promise((ok,no)=>{const t=db.transaction('f',mod),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}
+const zFoto=id=>zFis('readonly',s=>s.get(id)).catch(()=>null);
+function zKucult(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const k=Math.min(1,1280/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.78))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
+async function zTemizle(){   // hiçbir kayıtta/taslakta geçmeyen fotoğrafları sil
+  try{const A=new Set(); ZK.concat(Object.values(ZT.d)).forEach(r=>Object.values(r.f||{}).forEach(a=>a.forEach(x=>A.add(x))));
+    const K=await zFis('readonly',s=>s.getAllKeys()); const sil=K.filter(k=>!A.has(k)); if(sil.length)await zFis('readwrite',s=>{sil.forEach(k=>s.delete(k))})}catch(e){}
+}
+const zFotoH=(ids,sil)=>(ids||[]).map(f=>`<span class="zft"><img data-zf="${esc(f)}" alt="Fotoğraf">${sil?`<button data-zfs="${esc(sil+':'+f)}" title="Fotoğrafı çıkar">✕</button>`:''}</span>`).join('');
+
+function vZiy(){
+  const v=sel.zv||'';
+  return chips([['','Ziyaret gir'],['gec','Geçmiş · '+ZK.length],['oz','Özet']],v,'zv')+bolgeChips('zrg',zRg())+(v==='gec'?zGecmis():v==='oz'?zOzet():zForm());
+}
+function zForm(){
+  const rg=zRg(), K=zKisiler(rg), mg=new Map(); K.forEach(p=>{if(!mg.has(p.kod))mg.set(p.kod,p)});
+  if(ZT.kod&&!mg.has(ZT.kod)){const p=zKisiler('').find(x=>x.kod===ZT.kod); if(p)mg.set(ZT.kod,p)}
+  const L=[...mg.values()].sort((a,b)=>a.mag.localeCompare(b.mag,'tr')), bg=zBugun();
+  if(!L.length)return '<div class="msg">Personel listesi bulunamadı.</div>';
+  let s=`<div class="card dep"><label class="zl" for="zmag">Mağaza</label><select id="zmag" class="bsel" style="width:100%"><option value="">Mağaza seç…</option>${L.map(p=>`<option value="${esc(p.kod)}"${p.kod===ZT.kod?' selected':''}>${esc(p.mag)}</option>`).join('')}</select>`;
+  if(ZT.kod){
+    const P0=zKisiler('').filter(p=>p.kod===ZT.kod); if(ZT.ad&&!P0.some(p=>p.ad===ZT.ad)&&zTas())P0.push(zTas());
+    s+=`<div class="zl" style="margin-top:12px">Personel</div><div class="chips wrap" style="padding-bottom:0">${P0.map(p=>{const k=p.kod+'|'+p.ad,kay=ZK.some(r=>r.kod===p.kod&&r.ad===p.ad&&r.t===bg),yr=ZT.d[k]&&zDolu(ZT.d[k])&&p.ad!==ZT.ad;
+      return `<button class="chip${p.ad===ZT.ad?' on':''}" data-zad="${esc(p.ad)}">${esc(tc(p.ad))} <small style="opacity:.75">${esc(p.bol)}</small>${yr?' · yarım':kay?' ✓':''}</button>`}).join('')}</div>`;
+  }
+  s+='</div>';
+  const d=zTas();
+  if(!d)return s+`<div class="note" style="margin:4px 4px 0">${ZT.kod?'Ziyaret ettiğin kişiyi seç. ✓ = bugün kaydedildi.':'Kayıtlar yalnız bu telefonda durur, uygulamayı kullanan başka kimse göremez.'}</div>`;
+  const on=ZK.filter(r=>r.ad===d.ad&&r.id!==d.id&&r.t<=d.t).sort(zSira)[0], oe=on?ZL.filter(x=>on.m[x[0]]===0):[];
+  if(on)s+=`<div class="card dep" style="border-left:5px solid ${oe.length?'#f0a500':'var(--ok)'}"><b>Geçen ziyaret · ${trT(on.t)}</b> ${zPuanH(on)}${oe.length?`<div style="margin-top:6px;font-size:13.5px">${oe.map(x=>`<div style="padding:3px 0">✗ <b>${esc(x[1])}</b>${on.n[x[0]]?' · '+esc(on.n[x[0]]):''}</div>`).join('')}</div>`:'<div class="note" style="margin:4px 0 0">Eksik yoktu.</div>'}</div>`;
+  s+=`<div class="card dep"><div class="row"><div style="min-width:0"><b style="font-size:16px">${esc(tc(d.ad))}</b><div class="note" style="margin:0">${esc(d.mag)} · ${esc(d.bol)}</div></div><input type="date" id="ztar" aria-label="Ziyaret tarihi" class="bsel" style="flex:0 0 auto;padding:7px 10px;font-size:13px" max="${bg}" value="${esc(d.t)}"></div></div>`;
+  s+=ZM.map(([b,X])=>`<div class="card dep"><div class="zh">${b}</div>${X.map(([id,a,c])=>{const m=d.m[id];
+    return `<div class="zr"><div class="zs"><div style="flex:1;min-width:0"><b>${a}</b><small>${c}</small></div><button class="zb ok${m===1?' on':''}" data-zm="${id}:1" aria-pressed="${m===1}" aria-label="${a}: tamam">✓</button><button class="zb ek${m===0?' on':''}" data-zm="${id}:0" aria-pressed="${m===0}" aria-label="${a}: eksik">✗</button></div>`+
+      (m===0?`<div class="zn"><textarea rows="2" data-zn="${id}" aria-label="${a}: not" placeholder="Ne eksikti? (isteğe bağlı)">${esc(d.n[id]||'')}</textarea><div class="zfs">${zFotoH(d.f[id],id)}<label class="chip">+ Fotoğraf<input type="file" accept="image/*" multiple data-zfe="${id}" hidden></label></div></div>`:'')+'</div>'}).join('')}</div>`).join('');
+  const p=zPuan(d);
+  s+=`<div class="card dep"><label class="zl" for="zgen">Genel not</label><textarea id="zgen" rows="2" placeholder="Konuşulanlar, verilen söz, sonraki adım…">${esc(d.g||'')}</textarea></div>
+    <div class="card dep"><div class="row"><div><b style="font-size:20px">${p.top?p.ok+'/'+p.top:'–'}</b><div class="note" style="margin:0">${p.ek} eksik · ${p.bos} bakılmadı</div></div><div style="display:flex;gap:8px"><button class="chip" id="zvaz">${d.id?'Vazgeç':'Temizle'}</button><button class="chip on" id="zkay" style="font-weight:700;padding:10px 20px">${d.id?'Güncelle':'Kaydet'}</button></div></div></div>`;
+  return s;
+}
+function zKart(r){
+  const p=zPuan(r), E=ZL.filter(x=>r.m[x[0]]===0), B=ZL.filter(x=>r.m[x[0]]==null);
+  return `<details class="card"><summary><div class="nm"><b>${esc(tc(r.ad))}</b><span>${esc(r.mag)} · ${esc(r.bol)}<br>${trT(r.t)} · ${zGunTxt(zGun(r.t))}</span></div>${zPuanH(r)}<i class="acb">⌄</i></summary><div style="padding:4px 14px 12px;font-size:13.5px">`+
+    (E.length?E.map(x=>`<div style="padding:5px 0;border-top:1px solid var(--line)"><span class="neg">✗</span> <b>${esc(x[1])}</b>${r.n[x[0]]?`<div style="white-space:pre-wrap">${esc(r.n[x[0]])}</div>`:''}${(r.f[x[0]]||[]).length?`<div class="zfs">${zFotoH(r.f[x[0]])}</div>`:''}</div>`).join(''):'<div style="padding:4px 0"><span class="pos">✓</span> Eksik yok</div>')+
+    (B.length?`<div class="note" style="margin:6px 0 0">Bakılmadı: ${B.map(x=>x[1]).join(', ')}</div>`:'')+(r.g?`<div style="margin-top:8px;white-space:pre-wrap"><b>Genel not:</b> ${esc(r.g)}</div>`:'')+
+    `<div class="chips wrap" style="padding:10px 0 0"><button class="chip rs" data-zp="${r.id}">⇪ Resim paylaş</button><button class="chip" data-zd="${r.id}">Düzenle</button><button class="chip" data-zsil="${r.id}">Sil</button></div></div></details>`;
+}
+function zGecmis(){
+  const rg=zRg(), q=fold(sel.q), L=ZK.filter(r=>(!rg||r.bolge===rg||!r.bolge)&&(!q||fold(r.ad+' '+r.mag+' '+r.kod).includes(q))).sort(zSira);
+  return `<input type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" id="q" placeholder="Personel ya da mağaza ara…" value="${esc(sel.q||'')}">`+
+    (L.length?L.map(zKart).join(''):`<div class="msg">${ZK.length?'Bu seçimde ziyaret yok.':'Henüz ziyaret kaydı yok.'}</div>`)+
+    `<div class="card dep"><b>Yedek</b><div class="note" style="margin:2px 0 8px">Kayıtlar yalnız bu telefonda. Telefon değişirse ya da tarayıcı verisi silinirse kaybolur; ara ara yedek al ve kendine gönder.</div><div class="chips wrap" style="padding:0">${ZK.length?'<button class="chip" id="zyed">Yedek al</button>':''}<label class="chip">Yedekten yükle<input type="file" id="zyuk" accept=".txt,.json,text/plain,application/json" hidden></label></div></div>`;
+}
+function zOzet(){
+  const rg=zRg(), g=sel.zg==null?'30':sel.zg, R=ZK.filter(r=>!rg||r.bolge===rg||!r.bolge), A=R.filter(r=>!g||zGun(r.t)<=+g), K=zKisiler(rg);
+  const son=new Map(); R.slice().sort(zSira).forEach(r=>{if(!son.has(r.ad))son.set(r.ad,r)});
+  const git=K.filter(p=>!A.some(r=>r.ad===p.ad)), var_=K.filter(p=>A.some(r=>r.ad===p.ad)).map(p=>son.get(p.ad)).sort((a,b)=>zPuan(b).ek-zPuan(a).ek||a.t.localeCompare(b.t));
+  const top=A.reduce((a,r)=>{const p=zPuan(r);a.ok+=p.ok;a.t+=p.top;return a},{ok:0,t:0});
+  const M0=ZL.map(x=>({a:x[1],e:A.filter(r=>r.m[x[0]]===0).length,b:A.filter(r=>r.m[x[0]]!=null).length})).filter(x=>x.e).sort((a,b)=>b.e-a.e);
+  let s=chips([['30','Son 30 gün'],['90','Son 90 gün'],['','Hepsi']],g,'zg')+
+    `<div class="card dep"><div class="g4" style="grid-template-columns:repeat(3,1fr)"><div><small>Ziyaret</small><b>${A.length}</b></div><div><small>Görülen kişi</small><b>${K.length-git.length}/${K.length}</b></div><div><small>Tamam oranı</small><b>${top.t?'%'+Math.round(top.ok/top.t*100):'–'}</b></div></div></div>`;
+  if(M0.length)s+=`<div class="card dep"><b>En çok eksik çıkan maddeler</b>${M0.map(x=>`<div style="padding:8px 0 2px;font-size:13.5px"><div class="row"><span>${esc(x.a)}</span><b>${x.e}<small style="color:var(--mut);font-weight:400"> / ${x.b} kontrol</small></b></div><div class="hb" style="margin:5px 0"><i style="width:${Math.round(x.e/x.b*100)}%;background:var(--org)"></i></div></div>`).join('')}</div>`;
+  if(var_.length)s+=`<div class="card dep"><b>Son ziyaret sonucu</b>${var_.map(r=>`<div class="urow" data-zad2="${esc(r.ad)}" style="cursor:pointer"><span><b>${esc(tc(r.ad))}</b><br><small style="color:var(--mut)">${esc(r.mag)} · ${zGunTxt(zGun(r.t))}</small></span>${zPuanH(r)}</div>`).join('')}</div>`;
+  if(git.length)s+=`<details class="card dep"${A.length?' open':''}><summary style="padding:2px 0"><b style="flex:1">Bu dönemde görülmeyenler · ${git.length}</b><i class="acb">⌄</i></summary>${git.slice().sort((a,b)=>a.mag.localeCompare(b.mag,'tr')).map(p=>{const r=son.get(p.ad);return `<div class="urow" style="grid-template-columns:1fr auto"><span><b>${esc(tc(p.ad))}</b> <small style="color:var(--mut)">${esc(p.bol)}</small><br><small style="color:var(--mut)">${esc(p.mag)}</small></span><small style="color:var(--mut)">${r?zGunTxt(zGun(r.t)):'kayıt yok'}</small></div>`}).join('')}</details>`;
+  return s;
+}
+function zBagla(){
+  if(tab!=='daha'||sel.dh!=='ziy')return;
+  const d=zTas(), yz=()=>zYaz('ziyaret_taslak',ZT), all=(q,f)=>M.querySelectorAll(q).forEach(f);
+  const zm=$('#zmag'); if(zm)zm.onchange=()=>{zSec(zm.value,'');render()};
+  all('[data-zad]',b=>b.onclick=()=>{zSec(ZT.kod,b.dataset.zad);render()});
+  all('[data-zm]',b=>b.onclick=()=>{const [k,v]=b.dataset.zm.split(':'); if(d.m[k]===+v)delete d.m[k]; else d.m[k]=+v; yz(); render()});
+  all('[data-zn]',t=>t.oninput=()=>{d.n[t.dataset.zn]=t.value;yz()});
+  const zg=$('#zgen'); if(zg)zg.oninput=()=>{d.g=zg.value;yz()};
+  const zt=$('#ztar'); if(zt)zt.onchange=()=>{if(zt.value&&zt.value<=zBugun())d.t=zt.value;yz();render()};
+  all('[data-zfe]',i=>i.onchange=async()=>{const k=i.dataset.zfe; let h=0;
+    for(const f of [...i.files]){try{const u=await zKucult(f),id=zId();await zFis('readwrite',s=>s.put(u,id));(d.f[k]=d.f[k]||[]).push(id)}catch(e){h++}}
+    yz(); render(); if(h)toast('Fotoğraf eklenemedi')});
+  all('[data-zfs]',b=>b.onclick=()=>{const [k,f]=b.dataset.zfs.split(':');d.f[k]=(d.f[k]||[]).filter(x=>x!==f);yz();render()});
+  all('img[data-zf]',async i=>{const u=await zFoto(i.dataset.zf); if(u){i.src=u;i.onclick=()=>{$('#zoom img').src=u;$('#zoom').style.display='block'}}else i.alt='Fotoğraf bulunamadı'});
+  const zk=$('#zkay'); if(zk)zk.onclick=()=>{
+    if(!zPuan(d).top){toast('Önce en az bir maddeyi işaretle');return}
+    const r=JSON.parse(JSON.stringify(d)); r.id=r.id||zId(); r.z=Date.now();
+    ZL.forEach(x=>{if(r.m[x[0]]!==0){delete r.n[x[0]];delete r.f[x[0]]}});   // ✗'ten vazgeçilen maddenin notu/fotoğrafı kalmasın
+    const Y=ZK.filter(x=>x.id!==r.id).concat(r); if(!zYaz('ziyaret',Y))return; ZK=Y;
+    delete ZT.d[ZT.kod+'|'+ZT.ad]; ZT.ad=''; yz(); zTemizle(); try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+    const p=zPuan(r); render(); window.scrollTo(0,0); toast(`Kaydedildi · ${tc(r.ad)} ${p.ok}/${p.top}`)};
+  const zv=$('#zvaz'); if(zv)zv.onclick=()=>{if(zDolu(d)&&!confirm(d.id?'Değişiklikler bırakılsın mı? Kayıtlı ziyaret olduğu gibi kalır.':'Bu ziyaretin işaretleri silinsin mi?'))return; delete ZT.d[ZT.kod+'|'+ZT.ad]; ZT.ad=''; yz(); zTemizle(); render(); window.scrollTo(0,0)};
+  all('[data-zd]',b=>b.onclick=()=>{const r=ZK.find(x=>x.id===b.dataset.zd), k=r.kod+'|'+r.ad, e=ZT.d[k];
+    if(e&&e.id!==r.id&&zDolu(e)&&!confirm('Bu kişi için yarım kalmış bir ziyaret var. Silinip bu kayıt açılsın mı?'))return;
+    if(!e||e.id!==r.id)ZT.d[k]=JSON.parse(JSON.stringify(r)); ZT.kod=r.kod;ZT.ad=r.ad; yz(); sel.zv='';render();window.scrollTo(0,0)});
+  all('[data-zsil]',b=>b.onclick=()=>{const r=ZK.find(x=>x.id===b.dataset.zsil); if(!confirm(`${tc(r.ad)} · ${trT(r.t)} ziyareti silinsin mi? Geri alınamaz.`))return;
+    const Y=ZK.filter(x=>x!==r); if(!zYaz('ziyaret',Y))return; ZK=Y; for(const k in ZT.d)if(ZT.d[k].id===r.id){delete ZT.d[k]; if(ZT.kod+'|'+ZT.ad===k)ZT.ad=''} yz(); zTemizle(); render(); toast('Silindi')});
+  all('[data-zad2]',b=>b.onclick=()=>{sel.zv='gec';sel.q=tc(b.dataset.zad2);render();window.scrollTo(0,0)});
+  all('[data-zp]',b=>b.onclick=()=>zPaylas(b.dataset.zp));
+  const ya=$('#zyed'); if(ya)ya.onclick=zYedek;
+  const yu=$('#zyuk'); if(yu)yu.onchange=()=>{if(yu.files[0])zYukle(yu.files[0])};
+}
+async function zDosya(f){
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  excelIndir(f); toast('Kaydedildi (İndirilenler)');
+}
+async function zYedek(){
+  const F={}; for(const r of ZK)for(const a of Object.values(r.f||{}))for(const id of a){const u=await zFoto(id);if(u)F[id]=u}
+  zDosya(new File([JSON.stringify({tur:'quva-ziyaret',v:1,t:zBugun(),k:ZK,f:F})],'Magaza_Ziyaret_Yedek_'+zBugun()+'.txt',{type:'text/plain'}));
+}
+async function zYukle(file){
+  let o; try{o=JSON.parse(await file.text())}catch(e){}
+  const iyi=r=>r&&/^[a-z0-9]+$/.test(r.id)&&/^\d{4}-\d\d-\d\d$/.test(r.t)&&typeof r.ad==='string'&&typeof r.kod==='string'&&typeof r.mag==='string'&&r.m&&r.n&&r.f&&Object.values(r.f).every(Array.isArray);
+  if(!o||o.tur!=='quva-ziyaret'||!Array.isArray(o.k)||!o.k.every(iyi)){toast('Bu dosya bir ziyaret yedeği değil');return}
+  try{const E=Object.entries(o.f||{}).filter(([,u])=>/^data:image\/jpeg;base64,/.test(u)); if(E.length)await zFis('readwrite',s=>{E.forEach(([id,u])=>s.put(u,id))})}catch(e){toast('Fotoğraflar yüklenemedi');return}
+  const mp=new Map(ZK.map(r=>[r.id,r])); let n=0; o.k.forEach(r=>{const e=mp.get(r.id); if(!e||(r.z||0)>(e.z||0)){mp.set(r.id,r);n++}});
+  const Y=[...mp.values()]; if(!zYaz('ziyaret',Y))return; ZK=Y; render(); toast(n+' ziyaret yüklendi');
+}
+async function zCanvas(r){   // paylaşım resmi: bütün maddeler, eksiklerin notu ve fotoğrafı
+  const W=1080,X=64,IW=W-2*X,c=document.createElement('canvas'),g=c.getContext('2d'),NV='#0B2347',p=zPuan(r),I={};
+  const font=(w,s)=>g.font=`${w} ${s}px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+  const T=(t,x,y,w,s,col,al)=>{font(w,s);g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)};
+  const sar=(t,mw,w,s)=>{font(w,s);const L=[];String(t).split('\n').forEach(pr=>{let l='';pr.split(/\s+/).forEach(k=>{while(g.measureText(k).width>mw){let i=k.length;while(i>1&&g.measureText(k.slice(0,i)).width>mw)i--;if(l){L.push(l);l=''}L.push(k.slice(0,i));k=k.slice(i)}const y=l?l+' '+k:k;if(g.measureText(y).width>mw){L.push(l);l=k}else l=y});L.push(l)});return L};
+  for(const a of Object.values(r.f))for(const id of a){const u=await zFoto(id);if(u)I[id]=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u})}
+  const ciz=yaz=>{let y=0; const t=(...a)=>{if(yaz)T(...a)}, ad=sar(tc(r.ad),IW-210,800,52), mg=sar(`${r.mag} · ${r.bol}`,IW-210,500,28), hh=124+ad.length*60+mg.length*38+62;
+    if(yaz){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle=NV;g.fillRect(0,0,W,hh)}
+    t('Mağaza Ziyareti',X,82,600,28,'#DCE5F2'); y=146; ad.forEach(l=>{t(l,X,y,800,52,'#fff');y+=60}); y-=8; mg.forEach(l=>{t(l,X,y,500,28,'#DCE5F2');y+=38}); t(trT(r.t),X,y+4,500,28,'#DCE5F2');
+    t(p.ok+'/'+p.top,W-X,158,800,84,'#fff','right'); t('tamam',W-X,200,500,26,'#DCE5F2','right'); y=hh+30;
+    ZM.forEach(([b,L],bi)=>{if(bi){if(yaz){g.fillStyle=NV;g.fillRect(X,y,IW,2)} y+=10} t(b,X,y+42,800,27,NV); let yy=y;
+      L.forEach(([id,a])=>{const m=r.m[id],col=m===1?'#117a3d':m===0?'#b42318':'#667085'; t(a,X+212,yy+42,700,29,NV); t(m===1?'✓ Tamam':m===0?'✗ Eksik':'Bakılmadı',W-X,yy+42,700,26,col,'right'); yy+=64;
+        if(m===0){if(r.n[id])sar(r.n[id],IW-212,500,25).forEach(l=>{t(l,X+212,yy+16,500,25,'#33435E');yy+=35}); const F=(r.f[id]||[]).map(x=>I[x]).filter(Boolean); if(r.n[id])yy+=8;
+          F.forEach((im,i)=>{const s=230,px=X+212+(i%3)*(s+15),py=yy+Math.floor(i/3)*(s+15),k=Math.min(im.width,im.height);if(yaz)g.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,px,py,s,s)}); if(F.length)yy+=Math.ceil(F.length/3)*245+8}});
+      y=yy+12});
+    if(r.g){const L=sar(r.g,IW,500,27); if(yaz){g.fillStyle='#EDF1F7';g.fillRect(0,y+8,W,L.length*38+104)} t('Genel not',X,y+56,800,27,NV); L.forEach((l,i)=>t(l,X,y+98+i*38,500,27,'#33435E')); y+=L.length*38+112}
+    return y+(r.g?0:24)};
+  c.width=W; c.height=Math.round(ciz(false)); ciz(true); return c;
+}
+async function zPaylas(id){
+  const r=ZK.find(x=>x.id===id); let b; try{b=await new Promise(async(ok,no)=>{try{(await zCanvas(r)).toBlob(ok,'image/png')}catch(e){no(e)}})}catch(e){} if(!b){toast('Resim hazırlanamadı');return}
+  zDosya(new File([b],('Ziyaret_'+tc(r.ad)+'_'+trT(r.t)).replace(/[^\wÇĞİÖŞÜçğıöşü.\-]+/g,'_')+'.png',{type:'image/png'}));
+}
 function vPer(){
   const rg=sel.prg||'', q=fold(sel.q), DEP=['MDA','VC','FOOD','FAEM'], cw=sel.pcw||'';
   const PK=(D.personel_kisi&&D.personel_kisi.k)||[], pf=PK.filter(p=>!cw||(p[5]===cw&&p[2]));
@@ -3646,7 +3825,7 @@ function render(keep){
   if(!(tab==='daha'&&sel.dh==='hedef'))sel.hay='';
   const y=window.scrollY; XL=null;
   {const html=({pano:vPano,ozet:vOzet,kat:vKat,mag:vMag,urun:vUrun,trf:vTrf,daha:vDaha}[tab]||vPano)(); if(!(keep&&keep.nodeType===1&&yerindeCiz(keep,html)))M.innerHTML=html}
-  bindChips();
+  bindChips(); zBagla();
   const spb=$('#stokPay'); if(spb)spb.onclick=()=>stokAc();
   M.querySelectorAll('[data-sac]').forEach(el=>el.onclick=()=>{sel.stv='u';render();const d=document.getElementById(el.dataset.sac);if(d){d.open=true;d.scrollIntoView({block:'start'})}else toast('Bu seçimde liste boş')});
   M.querySelectorAll('[data-stp]').forEach(el=>el.onclick=e=>{e.preventDefault();e.stopPropagation();stokBolumAc(+el.dataset.stp)});
